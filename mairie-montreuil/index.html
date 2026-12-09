@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Mairie de Montreuil – vers Danton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5vmin 3vmin;
+    flex: 0 0 auto;
+  }
+  #clock {
+    font-size: 9vmin;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+  #stop-title {
+    font-size: 4.5vmin;
+    font-weight: 600;
+    text-align: right;
+    line-height: 1.1;
+  }
+  main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .line {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4vmin;
+    border-top: 0.4vmin solid #1c1c1c;
+    min-height: 0;
+  }
+  .line:first-child { border-top: none; }
+  .line-left {
+    display: flex;
+    align-items: center;
+    gap: 3vmin;
+    min-width: 0;
+  }
+  .badge {
+    background: var(--line-color);
+    color: var(--line-text);
+    font-size: 8vmin;
+    font-weight: 700;
+    border-radius: 2vmin;
+    padding: 1vmin 2.5vmin;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .line-info { min-width: 0; }
+  .dest {
+    font-size: 6vmin;
+    font-weight: 600;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nexts {
+    font-size: 3.2vmin;
+    font-weight: 500;
+    color: #bbb;
+    margin-top: 0.6vmin;
+    line-height: 1.1;
+  }
+  .minutes {
+    font-size: 16vmin;
+    font-weight: 700;
+    line-height: 1;
+    text-align: right;
+    flex: 0 0 auto;
+    min-width: 22vmin;
+  }
+  .minutes.stale { color: #666; }
+  .minutes.at-stop {
+    color: #ffe600;
+    font-size: 9vmin;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  footer {
+    flex: 0 0 auto;
+    padding: 1.2vmin 3vmin;
+    font-size: 2.8vmin;
+    font-weight: 500;
+    color: #999;
+  }
+  footer.error { color: #ff4d4d; }
+  #key-overlay {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3vmin;
+    z-index: 10;
+    padding: 5vmin;
+  }
+  #key-overlay.visible { display: flex; }
+  #key-overlay h1 { font-size: 7vmin; font-weight: 700; }
+  #key-error { font-size: 4vmin; color: #ff4d4d; font-weight: 600; min-height: 4vmin; }
+  #key-input {
+    font-family: inherit;
+    font-size: 5vmin;
+    padding: 1.5vmin 3vmin;
+    width: 80vmin;
+    max-width: 90vw;
+    background: #111;
+    color: #fff;
+    border: 0.4vmin solid #444;
+    border-radius: 1.5vmin;
+    text-align: center;
+  }
+  #key-save {
+    font-family: inherit;
+    font-size: 5vmin;
+    font-weight: 700;
+    padding: 1.5vmin 6vmin;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 1.5vmin;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div id="clock">--:--</div>
+  <div id="stop-title">Mairie de Montreuil – vers Danton</div>
+</header>
+
+<main id="lines">
+  <section class="line" data-ref="STIF:Line::C01150:" style="--line-color:#FF1400; --line-text:#ffffff;">
+    <div class="line-left">
+      <span class="badge">121</span>
+      <div class="line-info">
+        <div class="dest">Château de Villemomble</div>
+        <div class="nexts"></div>
+      </div>
+    </div>
+    <div class="minutes">—</div>
+  </section>
+  <section class="line" data-ref="STIF:Line::C01131:" style="--line-color:#FFBE00; --line-text:#000000;">
+    <div class="line-left">
+      <span class="badge">102</span>
+      <div class="line-info">
+        <div class="dest">Gare de Rosny - Bois-Perrier</div>
+        <div class="nexts"></div>
+      </div>
+    </div>
+    <div class="minutes">—</div>
+  </section>
+  <section class="line" data-ref="STIF:Line::C02714:" style="--line-color:#640082; --line-text:#ffffff;">
+    <div class="line-left">
+      <span class="badge">202</span>
+      <div class="line-info">
+        <div class="dest">Montreuil-Boissière-Acacia</div>
+        <div class="nexts"></div>
+      </div>
+    </div>
+    <div class="minutes">—</div>
+  </section>
+</main>
+
+<footer id="status"></footer>
+
+<div id="key-overlay">
+  <h1>Clé PRIM</h1>
+  <div id="key-error"></div>
+  <input id="key-input" type="password" placeholder="Clé API Île-de-France Mobilités" autocomplete="off">
+  <button id="key-save" type="button">Enregistrer</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var API_URL = "https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=STIF:StopArea:SP:71785:";
+  var KEY_STORAGE = "prim_apikey";
+  var STALE_MS = 3 * 60 * 1000;
+
+  var LINES = [
+    { ref: "STIF:Line::C01150:", quay: "STIF:StopPoint:Q:36093:", fallbackDest: "Château de Villemomble" },
+    { ref: "STIF:Line::C01131:", quay: "STIF:StopPoint:Q:36094:", fallbackDest: "Gare de Rosny - Bois-Perrier" },
+    { ref: "STIF:Line::C02714:", quay: "STIF:StopPoint:Q:36136:", fallbackDest: "Montreuil-Boissière-Acacia" }
+  ];
+
+  var passages = {};
+  var lastSuccess = null;
+
+  var clockEl = document.getElementById("clock");
+  var statusEl = document.getElementById("status");
+  var overlayEl = document.getElementById("key-overlay");
+  var keyErrorEl = document.getElementById("key-error");
+  var keyInputEl = document.getElementById("key-input");
+  var keySaveEl = document.getElementById("key-save");
+
+  LINES.forEach(function (l) { passages[l.ref] = []; });
+
+  function getKey() {
+    try { return localStorage.getItem(KEY_STORAGE) || ""; } catch (e) { return ""; }
+  }
+
+  function showKeyScreen(message) {
+    keyErrorEl.textContent = message || "";
+    overlayEl.classList.add("visible");
+    keyInputEl.focus();
+  }
+
+  function hideKeyScreen() {
+    overlayEl.classList.remove("visible");
+    keyErrorEl.textContent = "";
+  }
+
+  function saveKey() {
+    var v = keyInputEl.value.trim();
+    if (!v) { keyErrorEl.textContent = "Clé refusée"; return; }
+    try { localStorage.setItem(KEY_STORAGE, v); } catch (e) {}
+    keyInputEl.value = "";
+    hideKeyScreen();
+    fetchData();
+  }
+
+  keySaveEl.addEventListener("click", saveKey);
+  keyInputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") saveKey();
+  });
+
+  var pressTimer = null;
+  function startPress() {
+    cancelPress();
+    pressTimer = setTimeout(function () { showKeyScreen(""); }, 1500);
+  }
+  function cancelPress() {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+  }
+  ["touchstart", "mousedown"].forEach(function (evt) {
+    clockEl.addEventListener(evt, startPress, { passive: true });
+  });
+  ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (evt) {
+    clockEl.addEventListener(evt, cancelPress);
+  });
+  clockEl.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  function parse(data) {
+    var siri = data && data.Siri;
+    var deliveries = (siri && siri.ServiceDelivery && siri.ServiceDelivery.StopMonitoringDelivery) || [];
+    var visits = [];
+    deliveries.forEach(function (d) {
+      (d.MonitoredStopVisit || []).forEach(function (v) { visits.push(v); });
+    });
+    var byLine = {};
+    visits.forEach(function (v) {
+      var mvj = v.MonitoredVehicleJourney || {};
+      var lineRef = mvj.LineRef && mvj.LineRef.value;
+      var quayRef = v.MonitoringRef && v.MonitoringRef.value;
+      // Only keep the Danton-bound quay of each line
+      var known = LINES.some(function (l) { return l.ref === lineRef && l.quay === quayRef; });
+      if (!known) return;
+      var call = mvj.MonitoredCall || {};
+      var t = call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime;
+      if (!t) return;
+      var time = new Date(t);
+      if (isNaN(time.getTime())) return;
+      var dest = "";
+      if (mvj.DestinationName && mvj.DestinationName[0] && mvj.DestinationName[0].value) {
+        dest = mvj.DestinationName[0].value;
+      }
+      if (!byLine[lineRef]) byLine[lineRef] = [];
+      byLine[lineRef].push({ time: time, atStop: !!call.VehicleAtStop, dest: dest });
+    });
+    LINES.forEach(function (l) {
+      var arr = (byLine[l.ref] || []).sort(function (a, b) { return a.time - b.time; });
+      passages[l.ref] = arr;
+    });
+  }
+
+  function fetchData() {
+    var key = getKey();
+    if (!key) { showKeyScreen(""); return; }
+    fetch(API_URL, { headers: { "apikey": key } })
+      .then(function (res) {
+        if (res.status === 401 || res.status === 403) {
+          showKeyScreen("Clé refusée");
+          throw new Error("auth");
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        parse(data);
+        lastSuccess = Date.now();
+        statusEl.classList.remove("error");
+        render();
+      })
+      .catch(function () {
+        statusEl.classList.add("error");
+        statusEl.textContent = "Pas de connexion, nouvel essai dans 30 s";
+      });
+  }
+
+  function minutesUntil(time, now) {
+    var diff = time.getTime() - now;
+    if (diff <= 0) return 0;
+    return Math.ceil(diff / 60000);
+  }
+
+  function render() {
+    var now = Date.now();
+    var stale = lastSuccess !== null && (now - lastSuccess) > STALE_MS;
+    var sections = document.querySelectorAll(".line");
+    sections.forEach(function (section) {
+      var ref = section.getAttribute("data-ref");
+      var arr = passages[ref] || [];
+      var minutesEl = section.querySelector(".minutes");
+      var nextsEl = section.querySelector(".nexts");
+      var destEl = section.querySelector(".dest");
+      var fallback = LINES.filter(function (l) { return l.ref === ref; })[0].fallbackDest;
+
+      if (arr.length && arr[0].dest) destEl.textContent = arr[0].dest;
+      else destEl.textContent = fallback;
+
+      minutesEl.classList.remove("at-stop");
+      minutesEl.classList.toggle("stale", stale);
+
+      if (!arr.length) {
+        minutesEl.textContent = "—";
+        nextsEl.textContent = "Aucun passage annoncé";
+        return;
+      }
+
+      var first = arr[0];
+      var m = minutesUntil(first.time, now);
+      if (first.atStop || m === 0) {
+        minutesEl.textContent = "À l’arrêt";
+        minutesEl.classList.add("at-stop");
+      } else {
+        minutesEl.textContent = m + " min";
+      }
+
+      var rest = [];
+      for (var i = 1; i < arr.length && rest.length < 2; i++) {
+        rest.push(minutesUntil(arr[i].time, now) + " min");
+      }
+      nextsEl.textContent = rest.length ? "puis " + rest.join(", ") : "";
+    });
+  }
+
+  function twoDigits(n) { return (n < 10 ? "0" : "") + n; }
+
+  function updateClockAndStatus() {
+    var d = new Date();
+    clockEl.textContent = twoDigits(d.getHours()) + ":" + twoDigits(d.getMinutes());
+    if (!statusEl.classList.contains("error")) {
+      if (lastSuccess !== null) {
+        var s = Math.max(0, Math.floor((Date.now() - lastSuccess) / 1000));
+        statusEl.textContent = "Temps réel · mis à jour il y a " + s + " s";
+      } else {
+        statusEl.textContent = "Temps réel";
+      }
+    }
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") fetchData();
+  });
+
+  setInterval(fetchData, 30000);
+  setInterval(render, 5000);
+  setInterval(updateClockAndStatus, 1000);
+
+  if (getKey()) {
+    hideKeyScreen();
+    fetchData();
+  } else {
+    showKeyScreen("");
+  }
+  updateClockAndStatus();
+})();
+</script>
+
+</body>
+</html>
