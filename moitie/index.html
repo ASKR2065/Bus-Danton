@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moitié">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Moitié — comptes de coloc</title>
+<style>
+:root{--bg:#f5f5f4;--card:#fff;--ink:#1c1917;--mute:#78716c;--line:#e7e5e4;--acc:#0f766e;--acc2:#ccfbf1;--pos:#15803d;--neg:#b91c1c;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0a09;--card:#1c1917;--ink:#f5f5f4;--mute:#a8a29e;--line:#292524;--acc:#2dd4bf;--acc2:#134e4a;--pos:#4ade80;--neg:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:560px;margin:0 auto;padding:12px 12px 100px}
+h1{font-size:20px;margin:6px 0 12px}h2{font-size:16px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.hero{background:var(--acc);color:#fff;border:0;text-align:center;padding:20px 14px}
+@media (prefers-color-scheme:dark){.hero{color:#042f2e}}
+.hero .big{font-size:24px;font-weight:700}.hero small{opacity:.85}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px;border-radius:999px;font-weight:600}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.btn{border:0;background:var(--acc);color:#fff;padding:11px 14px;border-radius:10px;font-weight:600;width:100%}
+@media (prefers-color-scheme:dark){.btn{color:#042f2e}}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.btn.danger{background:transparent;color:var(--neg);border:1px solid var(--neg)}
+.btn+.btn{margin-top:8px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.item{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.emo{font-size:22px;width:34px;text-align:center}
+.grow{flex:1;min-width:0}.title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--mute)}.amt{font-weight:700;text-align:right;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.mute{color:var(--mute)}
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:22px;width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:32px;box-shadow:0 6px 20px #0004}
+@media (prefers-color-scheme:dark){.fab{color:#042f2e}}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--ink);padding:8px;border-radius:8px;font-weight:600}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0003}
+.part{display:flex;align-items:center;gap:8px;padding:6px 0}
+.part input[type=checkbox]{width:22px;height:22px;flex:none}
+.part input[type=number]{width:70px;flex:none}
+.part .nm{flex:1}.part .sh{width:80px;text-align:right;color:var(--mute);font-size:14px}
+.bar{height:8px;background:var(--acc);border-radius:4px}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;z-index:20;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 10px}
+.chips button.on{border-color:var(--acc);background:var(--acc2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ====== Moitié : comptes partagés, 100 % local, synchro chiffrée ====== */
+const KEY = 'moitie.v1';
+const CATS = [['🛒','Courses'],['🏠','Loyer'],['⚡','Factures'],['🍽️','Resto'],['🧽','Maison'],['🚗','Transport'],['🎉','Loisirs'],['📦','Autre']];
+const app = document.getElementById('app');
+
+let S = load();                       // données partagées (+ préférences locales "me")
+let pass = localStorage.getItem(KEY + '.pass') || '';
+let view = 'list', q = '', draft = null;
+
+/* ---------- utilitaires ---------- */
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function uid(){ const a = crypto.getRandomValues(new Uint8Array(12)); return Array.from(a, b => b.toString(16).padStart(2,'0')).join(''); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = c => (c/100).toLocaleString('fr-FR', {style:'currency', currency:'EUR'});
+const toCents = s => { const n = parseFloat(String(s).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? Math.round(n*100) : NaN; };
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('fr-FR', {day:'numeric', month:'short'});
+const monthLabel = d => new Date(d.slice(0,7) + '-15T12:00').toLocaleDateString('fr-FR', {month:'long', year:'numeric'});
+const name = id => (S.members.find(m => m.id === id) || {name:'?'}).name;
+const live = () => Object.values(S.items).filter(i => !i.deleted);
+const catEmo = c => (CATS.find(x => x[1] === c) || CATS[7])[0];
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+/* ---------- calculs ---------- */
+function shares(it){
+  // répartit le montant au centime près selon les parts
+  const ids = S.members.map(m => m.id).filter(id => (it.weights[id] || 0) > 0);
+  const tot = ids.reduce((s, id) => s + it.weights[id], 0);
+  const out = {}; let given = 0;
+  ids.forEach(id => { out[id] = Math.floor(it.amount * it.weights[id] / tot); given += out[id]; });
+  for (let i = 0; given < it.amount; i = (i + 1) % ids.length) { out[ids[i]]++; given++; }
+  return out;
+}
+function balances(){
+  const b = {}; S.members.forEach(m => b[m.id] = 0);
+  for (const it of live()) {
+    if (it.type === 'transfer') { b[it.payer] += it.amount; b[it.to] -= it.amount; }
+    else { b[it.payer] += it.amount; const sh = shares(it); for (const id in sh) b[id] -= sh[id]; }
+  }
+  return b; // positif = on lui doit de l'argent
+}
+function settle(b){
+  const cred = [], deb = [];
+  for (const id in b) { if (b[id] > 0) cred.push([id, b[id]]); else if (b[id] < 0) deb.push([id, -b[id]]); }
+  cred.sort((x,y) => y[1]-x[1]); deb.sort((x,y) => y[1]-x[1]);
+  const res = []; let i = 0, j = 0;
+  while (i < deb.length && j < cred.length) {
+    const a = Math.min(deb[i][1], cred[j][1]);
+    res.push({from: deb[i][0], to: cred[j][0], amount: a});
+    deb[i][1] -= a; cred[j][1] -= a;
+    if (!deb[i][1]) i++; if (!cred[j][1]) j++;
+  }
+  return res;
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  if (!S) return renderSetup();
+  const b = balances();
+  app.innerHTML = hero(b) +
+    `<div class="tabs">${[['list','Dépenses'],['balance','Équilibre'],['sync','Synchro']].map(([k,l]) =>
+      `<button class="${view===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</div>` +
+    (view === 'list' ? listView() : view === 'balance' ? balanceView(b) : syncView()) +
+    `<button class="fab" aria-label="Ajouter" onclick="openForm()">+</button>`;
+  if (draft) renderForm();
+}
+function go(v){ view = v; render(); }
+
+function hero(b){
+  const s = settle(b);
+  let txt;
+  if (!s.length) txt = 'Vous êtes quittes 🎉';
+  else if (S.me && s.length === 1 && (s[0].from === S.me || s[0].to === S.me))
+    txt = s[0].from === S.me ? `Tu dois ${eur(s[0].amount)} à ${esc(name(s[0].to))}` : `${esc(name(s[0].from))} te doit ${eur(s[0].amount)}`;
+  else txt = s.map(x => `${esc(name(x.from))} → ${esc(name(x.to))} : ${eur(x.amount)}`).join('<br>');
+  return `<div class="card hero"><small>${esc(S.members.map(m => m.name).join(' & '))}</small><div class="big">${txt}</div></div>`;
+}
+
+function listView(){
+  const its = live().filter(i => !q || (i.title + ' ' + (i.cat||'') + ' ' + name(i.payer)).toLowerCase().includes(q.toLowerCase()))
+    .sort((a,b) => b.date.localeCompare(a.date) || b.created - a.created);
+  if (!live().length) return `<div class="card note" style="text-align:center">Aucune dépense pour l'instant.<br>Appuie sur <b>+</b> pour en ajouter une.</div>`;
+  let html = `<input type="search" placeholder="Rechercher…" value="${esc(q)}" oninput="q=this.value;document.getElementById('lst').innerHTML=listItems()" style="margin-bottom:10px">`;
+  return html + `<div id="lst">${listItems(its)}</div>`;
+}
+function listItems(its){
+  its = its || live().filter(i => !q || (i.title + ' ' + (i.cat||'') + ' ' + name(i.payer)).toLowerCase().includes(q.toLowerCase()))
+    .sort((a,b) => b.date.localeCompare(a.date) || b.created - a.created);
+  let html = '', cur = '';
+  for (const it of its) {
+    const m = it.date.slice(0,7);
+    if (m !== cur) { if (cur) html += '</div>'; cur = m; html += `<h2>${monthLabel(it.date)}</h2><div class="card" style="padding:4px 10px">`; }
+    let sub, mine = '';
+    if (it.type === 'transfer') sub = `${esc(name(it.payer))} → ${esc(name(it.to))} · ${fmtDate(it.date)}`;
+    else {
+      sub = `${esc(name(it.payer))} a payé · ${fmtDate(it.date)}`;
+      if (S.me) { const sh = shares(it)[S.me] || 0; mine = `<div class="sub">ta part ${eur(sh)}</div>`; }
+    }
+    html += `<div class="item" onclick="openForm('${it.id}')"><div class="emo">${it.type==='transfer'?'💸':catEmo(it.cat)}</div>
+      <div class="grow"><div class="title">${esc(it.title)}</div><div class="sub">${sub}</div></div>
+      <div><div class="amt">${eur(it.amount)}</div>${mine}</div></div>`;
+  }
+  return html + (cur ? '</div>' : '<p class="note">Aucun résultat.</p>');
+}
+
+function balanceView(b){
+  const s = settle(b);
+  let html = '<h2>Pour équilibrer</h2><div class="card">';
+  html += s.length ? s.map(x => `<div class="row" style="margin-bottom:8px"><div><b>${esc(name(x.from))}</b> doit <b>${eur(x.amount)}</b> à <b>${esc(name(x.to))}</b></div>
+      <button class="btn" style="flex:none;width:auto" onclick="openForm(null,{type:'transfer',payer:'${x.from}',to:'${x.to}',amount:${x.amount}})">Rembourser</button></div>`).join('')
+    : '<div class="note">Rien à régler, tout est à jour.</div>';
+  html += '</div><h2>Soldes</h2><div class="card">';
+  const paid = {}, part = {};
+  S.members.forEach(m => { paid[m.id] = 0; part[m.id] = 0; });
+  live().filter(i => i.type === 'expense').forEach(i => { paid[i.payer] += i.amount; const sh = shares(i); for (const id in sh) part[id] += sh[id]; });
+  html += S.members.map(m => `<div class="row" style="padding:6px 0"><div><b>${esc(m.name)}</b><div class="sub">a payé ${eur(paid[m.id])} · sa part ${eur(part[m.id])}</div></div>
+      <div class="amt ${b[m.id]>0?'pos':b[m.id]<0?'neg':''}" style="flex:none">${b[m.id]>0?'+':''}${eur(b[m.id])}</div></div>`).join('');
+  html += '</div>';
+  // stats du mois
+  const mon = today().slice(0,7);
+  const byCat = {};
+  live().filter(i => i.type === 'expense' && i.date.startsWith(mon)).forEach(i => byCat[i.cat||'Autre'] = (byCat[i.cat||'Autre']||0) + i.amount);
+  const tot = Object.values(byCat).reduce((a,c) => a + c, 0);
+  html += `<h2>Ce mois-ci · ${eur(tot)}</h2><div class="card">`;
+  html += tot ? Object.entries(byCat).sort((a,b) => b[1]-a[1]).map(([c,v]) => `<div style="margin:6px 0"><div class="row"><div>${catEmo(c)} ${esc(c)}</div><div class="amt" style="flex:none">${eur(v)}</div></div>
+      <div class="bar" style="width:${Math.max(2, v/tot*100)}%"></div></div>`).join('') : '<div class="note">Pas encore de dépense ce mois-ci.</div>';
+  return html + '</div>';
+}
+
+function syncView(){
+  return `<h2>Mot de passe de synchro</h2><div class="card">
+    <input type="password" id="pw" placeholder="Phrase secrète partagée avec ton coloc" value="${esc(pass)}" autocomplete="off">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pwkeep" style="width:auto" ${localStorage.getItem(KEY+'.pass')?'checked':''}> Mémoriser sur cet appareil</label>
+    <p class="note">Les comptes sont chiffrés (AES-256) avec cette phrase avant de quitter ton téléphone. Convenez-en une de vive voix, ne l'envoyez pas par message.</p></div>
+  <h2>Envoyer à mon coloc</h2><div class="card">
+    <button class="btn" onclick="doExport('share')">📤 Partager le fichier chiffré</button>
+    <button class="btn ghost" onclick="doExport('copy')">📋 Copier le code chiffré</button>
+    <p class="note">Envoie-le par Signal, WhatsApp, mail… Personne ne peut le lire sans la phrase secrète.</p></div>
+  <h2>Recevoir de mon coloc</h2><div class="card">
+    <label>Fichier reçu</label><input type="file" accept=".moitie,.txt,text/plain" onchange="importFile(this)">
+    <label>…ou coller le code</label><textarea id="code" rows="3" placeholder="MOITIE1:…"></textarea>
+    <button class="btn" style="margin-top:8px" onclick="importText(document.getElementById('code').value)">📥 Importer et fusionner</button>
+    <p class="note">La fusion est intelligente : rien n'est perdu, les modifs les plus récentes gagnent. ${S.lastSync ? 'Dernière synchro : ' + new Date(S.lastSync).toLocaleString('fr-FR') : ''}</p></div>
+  <h2>Réglages</h2><div class="card">
+    ${S.members.map(m => `<label>Nom</label><input value="${esc(m.name)}" onchange="rename('${m.id}',this.value)">`).join('')}
+    <label>Sur cet appareil, je suis</label><select onchange="S.me=this.value;save();render()">
+      ${S.members.map(m => `<option value="${m.id}" ${S.me===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+    <div style="margin-top:12px"><button class="btn ghost" onclick="exportCSV()">Exporter en CSV (tableur)</button>
+    <button class="btn danger" onclick="wipe()">Effacer toutes les données de cet appareil</button></div></div>
+  <p class="note" style="text-align:center">Moitié · aucune connexion internet, aucun compte, aucun serveur.</p>`;
+}
+
+/* ---------- formulaire ---------- */
+function openForm(id, preset){
+  const it = id ? S.items[id] : null;
+  const w = {}; S.members.forEach(m => w[m.id] = 1);
+  draft = it ? JSON.parse(JSON.stringify(it)) : Object.assign({
+    id: null, type: 'expense', title: '', amount: 0, payer: S.me || S.members[0].id,
+    to: S.members.find(m => m.id !== (S.me || S.members[0].id))?.id, weights: w, date: today(), cat: 'Courses'
+  }, preset || {});
+  draft.amountStr = draft.amount ? (draft.amount/100).toFixed(2).replace('.', ',') : '';
+  if (!draft.weights) draft.weights = w;
+  renderForm();
+}
+function renderForm(){
+  document.querySelector('.ov')?.remove();
+  const f = draft, isT = f.type === 'transfer';
+  const opts = sel => S.members.map(m => `<option value="${m.id}" ${sel===m.id?'selected':''}>${esc(m.name)}</option>`).join('');
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.onclick = e => { if (e.target === ov) closeForm(); };
+  ov.innerHTML = `<div class="sheet">
+    <div class="row" style="margin-bottom:10px"><h1 style="margin:0">${f.id ? 'Modifier' : 'Ajouter'}</h1><button onclick="closeForm()" style="flex:none;border:0;background:none;font-size:26px;color:var(--mute)">×</button></div>
+    <div class="seg"><button class="${!isT?'on':''}" onclick="syncForm();draft.type='expense';renderForm()">Dépense</button><button class="${isT?'on':''}" onclick="syncForm();draft.type='transfer';if(!draft.title||draft.title==='Remboursement')draft.title='Remboursement';renderForm()">Remboursement</button></div>
+    ${isT ? '' : `<label>Titre</label><input id="f-title" value="${esc(f.title)}" placeholder="Courses, électricité, pizza…" maxlength="80">`}
+    <label>Montant (€)</label><input id="f-amt" inputmode="decimal" value="${esc(f.amountStr)}" placeholder="0,00" oninput="syncForm();updShares()">
+    <div class="row"><div><label>${isT ? 'De' : 'Payé par'}</label><select id="f-payer">${opts(f.payer)}</select></div>
+      ${isT ? `<div><label>À</label><select id="f-to">${opts(f.to)}</select></div>` : `<div><label>Date</label><input id="f-date" type="date" value="${f.date}"></div>`}</div>
+    ${isT ? `<label>Date</label><input id="f-date" type="date" value="${f.date}">` : `
+    <label>Pour qui ? (parts)</label>
+    ${S.members.map(m => `<div class="part"><input type="checkbox" id="w-c-${m.id}" ${(f.weights[m.id]||0)>0?'checked':''} onchange="syncForm();updShares()">
+      <span class="nm">${esc(m.name)}</span><input type="number" min="0" step="1" id="w-n-${m.id}" value="${f.weights[m.id]||1}" oninput="syncForm();updShares()"><span class="sh" id="w-s-${m.id}"></span></div>`).join('')}
+    <label>Catégorie</label><div class="chips">${CATS.map(([e,c]) => `<button class="${f.cat===c?'on':''}" onclick="syncForm();draft.cat='${c}';renderForm()">${e} ${c}</button>`).join('')}</div>`}
+    <div style="margin-top:16px"><button class="btn" onclick="saveForm()">Enregistrer</button>
+    ${f.id ? '<button class="btn danger" onclick="delItem()">Supprimer</button>' : ''}</div></div>`;
+  document.body.appendChild(ov);
+  if (!isT) updShares();
+  if (!f.id) setTimeout(() => document.getElementById(isT ? 'f-amt' : 'f-title')?.focus(), 50);
+}
+function syncForm(){
+  const v = id => document.getElementById(id)?.value;
+  if (v('f-title') !== undefined) draft.title = v('f-title');
+  draft.amountStr = v('f-amt') ?? draft.amountStr;
+  draft.payer = v('f-payer') ?? draft.payer;
+  if (v('f-to') !== undefined) draft.to = v('f-to');
+  draft.date = v('f-date') || draft.date;
+  if (draft.type === 'expense') S.members.forEach(m => {
+    const c = document.getElementById('w-c-' + m.id), n = document.getElementById('w-n-' + m.id);
+    if (c) draft.weights[m.id] = c.checked ? Math.max(0, parseInt(n.value) || 1) : 0;
+  });
+}
+function updShares(){
+  const amount = toCents(draft.amountStr) || 0;
+  const ok = Object.values(draft.weights).some(x => x > 0);
+  const sh = ok ? shares({amount, weights: draft.weights}) : {};
+  S.members.forEach(m => { const el = document.getElementById('w-s-' + m.id); if (el) el.textContent = eur(sh[m.id] || 0); });
+}
+function closeForm(){ draft = null; document.querySelector('.ov')?.remove(); }
+function saveForm(){
+  syncForm();
+  const f = draft, amount = toCents(f.amountStr);
+  if (!(amount > 0)) return toast('Montant invalide');
+  if (f.type === 'transfer' && f.payer === f.to) return toast('Choisis deux personnes différentes');
+  if (f.type === 'expense' && !Object.values(f.weights).some(x => x > 0)) return toast('Coche au moins une personne');
+  const now = Date.now();
+  const it = { id: f.id || uid(), type: f.type, amount, payer: f.payer, date: f.date || today(),
+    created: f.created || now, updated: now };
+  if (f.type === 'transfer') { it.to = f.to; it.title = 'Remboursement'; }
+  else { it.title = (f.title || '').trim() || f.cat; it.cat = f.cat; it.weights = {...f.weights}; }
+  S.items[it.id] = it; save(); closeForm(); render(); toast('Enregistré ✓');
+}
+function delItem(){
+  if (!confirm('Supprimer cette ligne ?')) return;
+  S.items[draft.id] = { id: draft.id, deleted: true, updated: Date.now() }; // "pierre tombale" pour la synchro
+  save(); closeForm(); render(); toast('Supprimé');
+}
+function rename(id, v){ const m = S.members.find(x => x.id === id); m.name = v.trim() || m.name; m.updated = Date.now(); save(); render(); }
+
+/* ---------- chiffrement & synchro ---------- */
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function gz(u8, compress){
+  const st = new Blob([u8]).stream().pipeThrough(compress ? new CompressionStream('gzip') : new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function keyFrom(p, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations: 310000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function encrypt(obj, p){
+  let data = new TextEncoder().encode(JSON.stringify(obj));
+  const z = typeof CompressionStream !== 'undefined'; if (z) data = await gz(data, true);
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await keyFrom(p, salt), data));
+  const out = new Uint8Array(29 + ct.length); out[0] = z ? 1 : 0; out.set(salt, 1); out.set(iv, 17); out.set(ct, 29);
+  return 'MOITIE1:' + b64(out);
+}
+async function decrypt(txt, p){
+  const m = txt.replace(/\s/g, '').match(/MOITIE1:([A-Za-z0-9+/=]+)/);
+  if (!m) throw new Error('Ce n\'est pas un code Moitié valide');
+  const u = unb64(m[1]);
+  let data;
+  try { data = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv: u.slice(17,29)}, await keyFrom(p, u.slice(1,17)), u.slice(29))); }
+  catch { throw new Error('Mauvaise phrase secrète (ou fichier abîmé)'); }
+  if (u[0] === 1) data = await gz(data, false);
+  return JSON.parse(new TextDecoder().decode(data));
+}
+function getPass(){
+  const el = document.getElementById('pw'); if (el) pass = el.value;
+  const keep = document.getElementById('pwkeep');
+  if (keep) keep.checked ? localStorage.setItem(KEY + '.pass', pass) : localStorage.removeItem(KEY + '.pass');
+  if (pass.length < 8) { toast('Phrase secrète : 8 caractères minimum'); return null; }
+  return pass;
+}
+async function doExport(mode){
+  const p = getPass(); if (!p) return;
+  const code = await encrypt({app:'moitie', v:1, group:S.group, members:S.members, items:S.items, at:Date.now()}, p);
+  if (mode === 'copy') { await navigator.clipboard.writeText(code); return toast('Code copié ✓'); }
+  const fname = `comptes-${today()}.moitie`;
+  const file = new File([code], fname, {type:'text/plain'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:'Comptes Moitié'}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = fname; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Fichier téléchargé');
+}
+async function importFile(inp){ const f = inp.files[0]; if (f) await importText(await f.text()); inp.value = ''; }
+async function importText(txt){
+  const p = getPass(); if (!p) return;
+  let d; try { d = await decrypt(txt, p); } catch (e) { return toast(e.message); }
+  if (d.app !== 'moitie') return toast('Fichier inconnu');
+  if (d.group !== S.group && !confirm('Ce fichier vient d\'un autre groupe de comptes. Le fusionner quand même ?')) return;
+  const r = merge(d); save(); render(); toast(`Fusion faite : ${r.n} nouveau(x), ${r.u} modifié(s)`);
+}
+function merge(d){
+  let n = 0, u = 0;
+  for (const m of d.members) {
+    const mine = S.members.find(x => x.id === m.id);
+    if (!mine) S.members.push(m); else if ((m.updated||0) > (mine.updated||0)) Object.assign(mine, m);
+  }
+  for (const id in d.items) {
+    const a = S.items[id], b = d.items[id];
+    if (!a) { S.items[id] = b; n++; } else if (b.updated > a.updated) { S.items[id] = b; u++; }
+  }
+  S.lastSync = Date.now();
+  return {n, u};
+}
+function exportCSV(){
+  const rows = [['date','type','titre','categorie','montant','paye_par','pour']];
+  live().sort((a,b) => a.date.localeCompare(b.date)).forEach(i => rows.push([i.date, i.type === 'transfer' ? 'remboursement' : 'depense', i.title, i.cat || '',
+    (i.amount/100).toFixed(2).replace('.', ','), name(i.payer), i.type === 'transfer' ? name(i.to) : Object.entries(shares(i)).map(([id,c]) => name(id) + ' ' + (c/100).toFixed(2)).join(' / ')]));
+  const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = `comptes-${today()}.csv`; a.click();
+}
+function wipe(){
+  if (!confirm('Effacer toutes les dépenses de CET appareil ? (Pense à synchroniser avant.)')) return;
+  localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.pass'); S = null; pass = ''; render();
+}
+
+/* ---------- premier lancement ---------- */
+let setupMode = 'new';
+function renderSetup(){
+  app.innerHTML = `<h1 style="text-align:center;margin-top:30px">½ Moitié</h1>
+  <p class="note" style="text-align:center">Les comptes de la coloc. Tout reste sur ton téléphone.</p>
+  <div class="seg" style="margin:16px 0"><button class="${setupMode==='new'?'on':''}" onclick="setupMode='new';render()">Créer</button><button class="${setupMode==='join'?'on':''}" onclick="setupMode='join';render()">Rejoindre</button></div>
+  <div class="card">${setupMode === 'new' ? `
+    <label>Ton prénom</label><input id="n1" placeholder="Toi">
+    <label>Prénom de ton coloc</label><input id="n2" placeholder="Ton coloc">
+    <button class="btn" style="margin-top:14px" onclick="create()">Commencer</button>` : `
+    <p class="note">Ton coloc a déjà créé les comptes : demande-lui de t'envoyer le fichier (onglet Synchro) et la phrase secrète.</p>
+    <label>Phrase secrète</label><input type="password" id="jp">
+    <label>Fichier reçu</label><input type="file" id="jf">
+    <label>…ou code</label><textarea id="jc" rows="3"></textarea>
+    <button class="btn" style="margin-top:14px" onclick="join()">Rejoindre</button>`}</div>`;
+}
+function create(){
+  const a = document.getElementById('n1').value.trim(), b = document.getElementById('n2').value.trim();
+  if (!a || !b) return toast('Indique les deux prénoms');
+  const m1 = {id: uid(), name: a, updated: 0}, m2 = {id: uid(), name: b, updated: 0};
+  S = {group: uid(), members: [m1, m2], items: {}, me: m1.id}; save(); render();
+}
+async function join(){
+  const p = document.getElementById('jp').value, f = document.getElementById('jf').files[0];
+  const txt = f ? await f.text() : document.getElementById('jc').value;
+  let d; try { d = await decrypt(txt, p); } catch (e) { return toast(e.message); }
+  pass = p;
+  S = {group: d.group, members: d.members, items: d.items, lastSync: Date.now(), me: null};
+  // je suis celui qui n'a pas exporté… on demande
+  const who = S.members.length === 2 ? S.members[1].id : S.members[0].id;
+  S.me = who; save(); view = 'sync'; render();
+  toast('Bienvenue ! Vérifie « Sur cet appareil, je suis » en bas.');
+}
+
+render();
+</script>
+</body>
+</html>
