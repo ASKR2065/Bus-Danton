@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran mural – bus à Danton</title>
+<!--
+  Pensé pour une tablette Android 8.1 : ni bibliothèque ni police externe, JavaScript ES5.
+  Le CSS évite dvh, inset et gap (flexbox), absents des anciens moteurs :
+  hauteurs en %, top/right/bottom/left et marges à la place.
+-->
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Roboto Condensed', 'sans-serif-condensed', 'Arial Narrow', sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hidden { display: none !important; }
+
+  #screen {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    padding: 4vmin 5vmin;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Haut : heure, date, pluie */
+  #top {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .clock { font-size: 21vmin; font-variant-numeric: tabular-nums; }
+  #side { text-align: right; }
+  #date { font-size: 7.5vmin; }
+  #rain { font-size: 7.5vmin; margin-top: 3vmin; color: #a8a8a8; }
+  #rain.wet { color: #6cc4ff; }
+
+  /* Milieu : départ conseillé et trois lignes */
+  #bus {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: stretch;
+    margin-top: 3vmin;
+    padding-top: 3vmin;
+    border-top: 0.4vmin solid #2a2a2a;
+    min-height: 0;
+  }
+  #leave {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+  #leave-label { font-size: 10vmin; }
+  #leave-value { font-size: 34vmin; color: #ffe600; white-space: nowrap; }
+  #leave-value.word { font-size: 17vmin; margin: 7vmin 0; }
+  #leave-value.none { font-size: 13vmin; margin: 4vmin 0; color: #a8a8a8; }
+  .unit { font-size: 0.42em; margin-left: 0.15em; }
+  #leave-line { font-size: 8vmin; display: flex; align-items: center; }
+  #leave-line .badge { margin-left: 2.5vmin; }
+
+  .badge {
+    display: inline-block;
+    font-size: 9vmin;
+    border-radius: 2vmin;
+    padding: 1.2vmin 2.2vmin;
+    flex: 0 0 auto;
+  }
+  .l121 { background: #ff1400; color: #fff; }
+  .l102 { background: #ffbe00; color: #000; }
+  .l202 { background: #640082; color: #fff; }
+
+  #lines {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    margin-left: 4vmin;
+  }
+  .line { display: flex; align-items: center; }
+  .first, .second { font-variant-numeric: tabular-nums; text-align: right; }
+  .first { font-size: 15vmin; width: 24vmin; }
+  .second { font-size: 9vmin; width: 16vmin; color: #a8a8a8; }
+  .missed { color: #6a6a6a; }
+
+  /* Hors des heures de pointe */
+  #idle {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #idle .clock { font-size: 46vmin; }
+  #hint { font-size: 7.5vmin; text-align: center; color: #a8a8a8; margin-top: 3vmin; }
+
+  #message {
+    flex: 0 0 auto;
+    font-size: 5vmin;
+    line-height: 1.2;
+    color: #ff8a70;
+    margin-top: 2vmin;
+  }
+  #message:empty { display: none; }
+
+  /* Mode sans bus : l'heure passe au centre, la date et la pluie en haut */
+  .is-idle #top .clock { display: none; }
+  .is-idle #side { width: 100%; display: flex; justify-content: space-between; }
+  .is-idle #rain { margin-top: 0; }
+
+  /* Nuit : fond noir, heure atténuée */
+  .is-night #top { display: none; }
+  .is-night #idle .clock { font-size: 34vmin; color: #3d3d3d; }
+  .is-night #hint { color: #3d3d3d; }
+  .is-night #message { color: #5a3a32; text-align: center; }
+
+  /* Portrait */
+  @media (orientation: portrait) {
+    #top { display: block; text-align: center; }
+    .clock { font-size: 25vmin; }
+    #side { text-align: center; margin-top: 2vmin; }
+    #rain { margin-top: 2vmin; }
+    #bus { flex-direction: column; margin-top: 4vmin; }
+    #leave-value { font-size: 27vmin; }
+    #leave-value.word { margin: 5vmin 0; }
+    #hint { font-size: 6.4vmin; }
+    #message { text-align: center; }
+    #leave { align-items: center; }
+    #lines { margin: 0; flex: 1 1 auto; align-items: center; }
+    .is-idle #side { display: block; }
+    .is-idle #rain { margin-top: 3vmin; }
+    .is-idle #idle .clock, .is-night #idle .clock { font-size: 38vmin; }
+  }
+
+  /* Réglages */
+  #settings {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    background: #000;
+    z-index: 10;
+    overflow: auto;
+    padding: 6vmin;
+    text-align: center;
+    font-size: 6vmin;
+  }
+  #settings h1 { font-size: 8vmin; }
+  #settings label, #settings .label { display: block; margin: 6vmin 0 2vmin; color: #a8a8a8; font-size: 5vmin; }
+  #settings button, #settings input { font: inherit; border-radius: 1.5vmin; padding: 2vmin 4vmin; }
+  #settings button { background: #2a2a2a; color: #fff; border: 0; min-width: 14vmin; }
+  #settings #save { background: #fff; color: #000; }
+  #settings input { width: 84vmin; max-width: 100%; background: #111; color: #fff; border: 0.4vmin solid #555; text-align: center; }
+  #walk { display: inline-block; min-width: 42vmin; }
+  #settings-error { color: #ff8a70; margin-top: 3vmin; }
+  #actions { margin-top: 6vmin; }
+  #actions button { margin: 0 1.5vmin; }
+  #credit { margin-top: 6vmin; font-size: 3.5vmin; font-weight: 400; color: #a8a8a8; }
+</style>
+</head>
+<body>
+
+<div id="screen">
+  <div id="top">
+    <div class="clock">--:--</div>
+    <div id="side">
+      <div id="date"></div>
+      <div id="rain"></div>
+    </div>
+  </div>
+
+  <div id="bus" class="hidden">
+    <div id="leave">
+      <div id="leave-label"></div>
+      <div id="leave-value"></div>
+      <div id="leave-line">pour le <span id="leave-badge" class="badge"></span></div>
+    </div>
+    <div id="lines">
+      <div class="line"><span class="badge l121">121</span><span class="first" id="f121"></span><span class="second" id="s121"></span></div>
+      <div class="line"><span class="badge l102">102</span><span class="first" id="f102"></span><span class="second" id="s102"></span></div>
+      <div class="line"><span class="badge l202">202</span><span class="first" id="f202"></span><span class="second" id="s202"></span></div>
+    </div>
+  </div>
+
+  <div id="idle">
+    <div class="clock">--:--</div>
+    <div id="hint"></div>
+  </div>
+
+  <div id="message"></div>
+</div>
+
+<div id="settings" class="hidden">
+  <h1>Réglages</h1>
+  <div id="settings-error"></div>
+  <div class="label">Temps de marche jusqu’à l’arrêt</div>
+  <button id="walk-less" type="button">−</button>
+  <span id="walk"></span>
+  <button id="walk-more" type="button">+</button>
+  <label for="key">Clé PRIM (gardée sur cette tablette)</label>
+  <input id="key" type="password" autocomplete="off">
+  <div id="actions">
+    <button id="cancel" type="button">Annuler</button>
+    <button id="save" type="button">Enregistrer</button>
+  </div>
+  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0.</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MIN = 60000;
+
+  // Heures en minutes depuis minuit
+  var PEAKS = [[6 * 60 + 30, 9 * 60 + 30], [17 * 60, 20 * 60]];
+  var NIGHT_START = 23 * 60;
+  var NIGHT_END = 6 * 60 + 30;
+
+  // Danton, quai 7767 vers Paris : une seule requête par relevé
+  var BUS_URL = "https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=STIF:StopArea:SP:71796:";
+  var QUAY = "STIF:StopPoint:Q:7767:";
+  var LINES = [
+    { name: "121", ref: "STIF:Line::C01150:" },
+    { name: "102", ref: "STIF:Line::C01131:" },
+    { name: "202", ref: "STIF:Line::C02714:" }
+  ];
+
+  // Quota PRIM : 1 000 par jour, partagé avec les autres pages.
+  // 360 relevés automatiques ; le toucher s'arrête quand le total du jour atteint 500.
+  var AUTO_EVERY = MIN;
+  var TOUCH_EVERY = 20000;
+  var TOUCH_MAX_TOTAL = 500;
+  var FRESH = 3 * MIN;
+  var BACKOFF = [5, 15, 30, 60];
+
+  // Centre de Montreuil, arrondi
+  var RAIN_URL = "https://api.open-meteo.com/v1/forecast?latitude=48.86&longitude=2.45" +
+    "&minutely_15=precipitation&forecast_minutely_15=6&timeformat=unixtime";
+  var RAIN_EVERY = 10 * MIN;
+  var RAIN_FRESH = 40 * MIN;
+  var RAIN_MM = 0.1;
+
+  var DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  var MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+    "septembre", "octobre", "novembre", "décembre"];
+
+  function $(id) { return document.getElementById(id); }
+
+  function load(name, fallback) {
+    try {
+      var v = localStorage.getItem(name);
+      return v === null ? fallback : JSON.parse(v);
+    } catch (e) { return fallback; }
+  }
+  function store(name, value) {
+    try { localStorage.setItem(name, JSON.stringify(value)); } catch (e) {}
+  }
+  // Même emplacement que les autres pages, en texte brut
+  function getKey() {
+    try { return localStorage.getItem("prim_apikey") || ""; } catch (e) { return ""; }
+  }
+
+  var walk = load("mural_walk_s", 30);                       // secondes
+  var usage = load("mural_usage", { day: "", n: 0 });        // requêtes du jour
+  var hold = load("mural_hold", { until: 0, step: 0 });      // pause après une erreur 429
+  var lastRequest = load("mural_last_request", 0);
+  var buses = load("mural_buses", { at: 0, list: [] });      // dernier relevé
+  var rain = { at: 0, slots: [] };
+  var lastRainRequest = 0;
+  var loading = false;
+  var keyRefused = false;
+  var error = "";
+  var errorAt = 0;
+
+  /* ---------- Outils ---------- */
+
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function hhmm(d) { return two(d.getHours()) + ":" + two(d.getMinutes()); }
+  function dayMinute(d) { return d.getHours() * 60 + d.getMinutes(); }
+  function isPeak(d) {
+    var m = dayMinute(d);
+    return PEAKS.some(function (p) { return m >= p[0] && m < p[1]; });
+  }
+  function isNight(d) {
+    var m = dayMinute(d);
+    return m >= NIGHT_START || m < NIGHT_END;
+  }
+  function isFresh(now) { return buses.at > 0 && now >= buses.at && now - buses.at < FRESH; }
+
+  // N'écrit dans la page que si la valeur change
+  function text(el, value) { if (el.textContent !== value) el.textContent = value; }
+  function cls(el, value) { if (el.className !== value) el.className = value; }
+  function show(el, visible) { el.classList[visible ? "remove" : "add"]("hidden"); }
+
+  function get(url, key, done) {
+    var x = new XMLHttpRequest();
+    x.open("GET", url);
+    x.timeout = 15000;
+    if (key) x.setRequestHeader("apikey", key);
+    x.onload = function () {
+      var data = null;
+      try { data = JSON.parse(x.responseText); } catch (e) {}
+      done(x.status, data, x);
+    };
+    x.onerror = x.ontimeout = function () { done(0, null, x); };
+    x.send();
+  }
+
+  /* ---------- Bus ---------- */
+
+  function countRequest(now) {
+    var d = new Date(now);
+    var day = d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+    if (usage.day !== day) usage = { day: day, n: 0 };
+    return usage;
+  }
+
+  function parseBuses(data) {
+    var service = data && data.Siri && data.Siri.ServiceDelivery;
+    if (!service || !service.StopMonitoringDelivery) return null;
+    var list = [];
+    service.StopMonitoringDelivery.forEach(function (delivery) {
+      (delivery.MonitoredStopVisit || []).forEach(function (v) {
+        var journey = v.MonitoredVehicleJourney || {};
+        var ref = journey.LineRef && journey.LineRef.value;
+        if (!v.MonitoringRef || v.MonitoringRef.value !== QUAY) return;
+        var line = LINES.filter(function (l) { return l.ref === ref; })[0];
+        if (!line) return;
+        var call = journey.MonitoredCall || {};
+        if (call.DepartureStatus === "cancelled" || call.ArrivalStatus === "cancelled") return;
+        var t = new Date(call.ExpectedDepartureTime || call.ExpectedArrivalTime || call.AimedDepartureTime).getTime();
+        if (!isNaN(t)) list.push({ line: line.name, t: t });
+      });
+    });
+    return list.sort(function (a, b) { return a.t - b.t; });
+  }
+
+  function fail(message) { error = message; errorAt = Date.now(); }
+
+  function requestBuses() {
+    var key = getKey();
+    if (!key || loading || keyRefused) return;
+    var now = Date.now();
+    loading = true;
+    lastRequest = now;
+    store("mural_last_request", now);
+    countRequest(now).n++;
+    store("mural_usage", usage);
+
+    get(BUS_URL, key, function (status, data, x) {
+      loading = false;
+      var list = status === 200 ? parseBuses(data) : null;
+      if (list) {
+        buses = { at: Date.now(), list: list };
+        store("mural_buses", buses);
+        hold = { until: 0, step: 0 };
+        store("mural_hold", hold);
+        error = "";
+      } else if (status === 429) {
+        pauseAfter429(x);
+      } else if (status === 401 || status === 403) {
+        keyRefused = true;
+        openSettings("Clé refusée");
+      } else {
+        fail(status ? "Service des bus indisponible" : "Pas de connexion");
+      }
+      render();
+    });
+  }
+
+  // Pause de plus en plus longue, ou celle demandée par le serveur si elle est plus longue
+  function pauseAfter429(x) {
+    var wait = BACKOFF[Math.min(hold.step, BACKOFF.length - 1)] * MIN;
+    var header = /^retry-after:\s*(\d+)/im.exec(x.getAllResponseHeaders() || "");
+    if (header) wait = Math.max(wait, Math.min(Number(header[1]) * 1000, 6 * 60 * MIN));
+    hold = { until: Date.now() + wait, step: hold.step + 1 };
+    store("mural_hold", hold);
+    error = "";
+  }
+
+  function onTouch() {
+    if (!getKey()) { openSettings(""); return; }
+    if (keyRefused) { openSettings("Clé refusée"); return; }
+    var now = Date.now();
+    if (now < hold.until || now - lastRequest < TOUCH_EVERY) return;
+    if (countRequest(now).n >= TOUCH_MAX_TOTAL) {
+      fail("Limite du jour atteinte au toucher");
+    } else {
+      requestBuses();
+    }
+    render();
+  }
+
+  /* ---------- Pluie ---------- */
+
+  function requestRain() {
+    lastRainRequest = Date.now();
+    get(RAIN_URL, "", function (status, data) {
+      var m = status === 200 && data && data.minutely_15;
+      if (!m || !m.time || !m.precipitation) return;
+      rain = {
+        at: Date.now(),
+        slots: m.time.map(function (t, i) { return { end: t * 1000, mm: m.precipitation[i] }; })
+      };
+      render();
+    });
+  }
+
+  // Chaque valeur couvre les 15 minutes qui précèdent son horodatage
+  function rainInfo(now) {
+    if (!rain.at || now - rain.at > RAIN_FRESH) return { text: "Pluie : inconnue", wet: false };
+    var slots = rain.slots.filter(function (s) {
+      return s.end > now && s.end - 15 * MIN < now + 60 * MIN;
+    });
+    // null : valeur absente, à ne pas confondre avec un temps sec
+    if (!slots.length || slots.some(function (s) { return typeof s.mm !== "number"; })) {
+      return { text: "Pluie : inconnue", wet: false };
+    }
+    var wet = slots.filter(function (s) { return s.mm >= RAIN_MM; })[0];
+    if (!wet) return { text: "Pas de pluie d’ici 1 h", wet: false };
+    var start = wet.end - 15 * MIN;
+    if (start <= now) return { text: "Pluie en ce moment", wet: true };
+    return { text: "Pluie vers " + hhmm(new Date(start)), wet: true };
+  }
+
+  /* ---------- Affichage ---------- */
+
+  function renderBuses(now) {
+    var fresh = isFresh(now);
+    var coming = fresh ? buses.list.filter(function (b) { return b.t > now - 30000; }) : [];
+    function reachable(b) { return b.t - now >= walk * 1000; }
+
+    LINES.forEach(function (l) {
+      var mine = coming.filter(function (b) { return b.line === l.name; });
+      [["f", "first"], ["s", "second"]].forEach(function (slot, i) {
+        var b = mine[i];
+        var el = $(slot[0] + l.name);
+        text(el, b ? String(Math.max(0, Math.floor((b.t - now) / MIN))) : (i ? "" : "–"));
+        cls(el, slot[1] + (b && reachable(b) ? "" : " missed"));
+      });
+    });
+
+    var next = coming.filter(reachable)[0];
+    var value = $("leave-value");
+    show($("leave-line"), !!next);
+    if (!next) {
+      text($("leave-label"), fresh ? "Aucun bus" : (loading ? "Recherche" : "Horaires"));
+      text(value, fresh ? "annoncé" : (loading ? "des bus…" : "indisponibles"));
+      cls(value, "none");
+      return;
+    }
+    var left = Math.floor((next.t - walk * 1000 - now) / MIN);
+    cls($("leave-badge"), "badge l" + next.line);
+    text($("leave-badge"), next.line);
+    if (left < 1) {
+      text($("leave-label"), "Partez");
+      text(value, "maintenant");
+      cls(value, "word");
+    } else {
+      text($("leave-label"), "Partez dans");
+      if (value.textContent !== left + "min") {
+        value.innerHTML = left + '<span class="unit">min</span>';
+      }
+      cls(value, "");
+    }
+  }
+
+  function render() {
+    var date = new Date();
+    var now = date.getTime();
+    var withBuses = isPeak(date) || isFresh(now);
+    var night = isNight(date) && !withBuses;
+
+    cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
+    show($("bus"), withBuses);
+    show($("idle"), !withBuses);
+
+    var clocks = document.querySelectorAll(".clock");
+    for (var i = 0; i < clocks.length; i++) text(clocks[i], hhmm(date));
+    var n = date.getDate();
+    text($("date"), DAYS[date.getDay()] + " " + (n === 1 ? "1er" : n) + " " + MONTHS[date.getMonth()]);
+
+    var r = rainInfo(now);
+    text($("rain"), r.text);
+    cls($("rain"), r.wet ? "wet" : "");
+
+    if (withBuses) renderBuses(now);
+    else text($("hint"), loading ? "Recherche des bus…" : (night ? "" : "Touchez l’écran pour voir les bus"));
+
+    if (error && now - errorAt > 90000) error = "";
+    var paused = now < hold.until && (withBuses || !night);
+    var refused = keyRefused ? "Clé PRIM refusée, touchez l’écran" : error;
+    text($("message"), paused ? "Quota de requêtes atteint, nouvel essai à " + hhmm(new Date(hold.until)) : refused);
+  }
+
+  function tick() {
+    var date = new Date();
+    var now = date.getTime();
+    // Si l'horloge de la tablette a reculé, les anciens repères ne valent plus
+    if (lastRequest > now) lastRequest = 0;
+    if (hold.until - now > 6 * 60 * MIN) hold = { until: 0, step: 0 };
+
+    if (!document.hidden) {
+      if (isPeak(date) && now >= hold.until && now - lastRequest >= AUTO_EVERY) requestBuses();
+      if (!isNight(date) && now - lastRainRequest >= RAIN_EVERY) requestRain();
+    }
+    render();
+  }
+
+  /* ---------- Réglages : appui long sur l'heure ---------- */
+
+  var draftWalk = walk;
+
+  function renderWalk() {
+    var m = Math.floor(draftWalk / 60);
+    var s = draftWalk % 60;
+    text($("walk"), m ? m + " min" + (s ? " " + s : "") : s + " s");
+  }
+  function openSettings(message) {
+    draftWalk = walk;
+    renderWalk();
+    text($("settings-error"), message);
+    $("key").value = "";
+    $("key").placeholder = getKey() ? "Déjà enregistrée" : "Coller la clé ici";
+    show($("cancel"), !!getKey());
+    show($("settings"), true);
+  }
+  function saveSettings() {
+    var key = $("key").value.trim();
+    if (!key && (!getKey() || keyRefused)) { text($("settings-error"), "Entrez la clé PRIM"); return; }
+    if (key) {
+      try { localStorage.setItem("prim_apikey", key); } catch (e) {}
+      if (getKey() !== key) { text($("settings-error"), "La tablette refuse d’enregistrer la clé"); return; }
+      keyRefused = false;
+      // La pause concernait l'ancienne clé
+      hold = { until: 0, step: 0 };
+      store("mural_hold", hold);
+    }
+    walk = draftWalk;
+    store("mural_walk_s", walk);
+    $("key").value = "";
+    $("key").blur();
+    show($("settings"), false);
+    if (key) requestBuses();
+    render();
+  }
+
+  $("walk-less").addEventListener("click", function () { draftWalk = Math.max(0, draftWalk - 30); renderWalk(); });
+  $("walk-more").addEventListener("click", function () { draftWalk = Math.min(1800, draftWalk + 30); renderWalk(); });
+  $("save").addEventListener("click", saveSettings);
+  $("cancel").addEventListener("click", function () { show($("settings"), false); });
+
+  var press = null;
+  var longPressed = false;
+  function endPress() { clearTimeout(press); }
+  [].forEach.call(document.querySelectorAll(".clock"), function (el) {
+    ["touchstart", "mousedown"].forEach(function (name) {
+      el.addEventListener(name, function () {
+        endPress();
+        longPressed = false;
+        press = setTimeout(function () { longPressed = true; openSettings(""); }, 1500);
+      }, { passive: true });
+    });
+    ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (name) {
+      el.addEventListener(name, endPress);
+    });
+  });
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  $("screen").addEventListener("click", function () {
+    if (longPressed) { longPressed = false; return; }
+    onTouch();
+  });
+
+  if (!getKey()) openSettings("");
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+
+</body>
+</html>
