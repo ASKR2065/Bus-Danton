@@ -106,6 +106,22 @@
   #idle .clock { font-size: 46vmin; }
   #hint { font-size: 7.5vmin; text-align: center; color: #a8a8a8; margin-top: 3vmin; }
 
+  /* Séances du Méliès, en alternance avec l'heure */
+  #cinema { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  #cinema-top { display: flex; align-items: center; justify-content: space-between; }
+  #cinema-title { font-size: 9vmin; }
+  #cinema-top .clock { font-size: 13vmin; }
+  #films { flex: 1 1 auto; display: flex; margin: 3vmin -1.5vmin 0; }
+  .film { width: 25%; padding: 0 1.5vmin; }
+  .film img { display: block; width: 100%; height: 45vmin; object-fit: cover; border-radius: 1vmin; background: #1c1c1c; }
+  .film-title {
+    font-size: 5vmin; line-height: 1.1; height: 2.2em; margin-top: 2vmin; color: #cfcfcf;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .film-time { font-size: 10.5vmin; margin-top: 1.5vmin; color: #ffe600; }
+  .film-time span { font-size: 5vmin; margin-left: 1.5vmin; color: #a8a8a8; }
+  #cinema-hint { font-size: 4vmin; color: #a8a8a8; }
+
   #message {
     flex: 0 0 auto;
     font-size: 5vmin;
@@ -139,6 +155,9 @@
     #message { text-align: center; }
     #leave { align-items: center; }
     #lines { margin: 0; flex: 1 1 auto; align-items: center; }
+    #films { flex-wrap: wrap; }
+    .film { width: 50%; }
+    .film img { height: 38vmin; }
     .is-idle #side { display: block; }
     .is-idle #rain { margin-top: 3vmin; }
     .is-idle #idle .clock, .is-night #idle .clock { font-size: 38vmin; }
@@ -197,6 +216,12 @@
     <div id="hint"></div>
   </div>
 
+  <div id="cinema" class="hidden">
+    <div id="cinema-top"><div id="cinema-title"></div><div class="clock">--:--</div></div>
+    <div id="films"></div>
+    <div id="cinema-hint">Touchez l’écran pour voir les bus</div>
+  </div>
+
   <div id="message"></div>
 </div>
 
@@ -213,7 +238,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0.</div>
+  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil.</div>
 </div>
 
 <script>
@@ -251,6 +276,14 @@
   var RAIN_FRESH = 40 * MIN;
   var RAIN_MM = 0.1;
 
+  // Programme publié par la page Programme-Melies, sur le même domaine
+  var CINEMA_URL = "https://askr2065.github.io/Programme-Melies/programme.json";
+  var CINEMA_EVERY = 60 * MIN;
+  var CINEMA_RETRY = 10 * MIN;
+  var EVENING = "18:00";        // en semaine, seules les séances du soir
+  var FILMS_PER_PAGE = 4;
+  var PAGE_TIME = 30000;
+
   var DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
   var MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
     "septembre", "octobre", "novembre", "décembre"];
@@ -278,6 +311,8 @@
   var buses = load("mural_buses", { at: 0, list: [] });      // dernier relevé
   var rain = { at: 0, slots: [] };
   var lastRainRequest = 0;
+  var films = [];
+  var nextCinemaRequest = 0;
   var loading = false;
   var keyRefused = false;
   var error = "";
@@ -320,8 +355,7 @@
   /* ---------- Bus ---------- */
 
   function countRequest(now) {
-    var d = new Date(now);
-    var day = d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
+    var day = isoDay(new Date(now));
     if (usage.day !== day) usage = { day: day, n: 0 };
     return usage;
   }
@@ -434,6 +468,70 @@
     return { text: "Pluie vers " + hhmm(new Date(start)), wet: true };
   }
 
+  /* ---------- Méliès ---------- */
+
+  function requestCinema() {
+    nextCinemaRequest = Date.now() + CINEMA_RETRY;
+    get(CINEMA_URL, "", function (status, data) {
+      if (status !== 200 || !data || !data.films) return;
+      films = data.films;
+      nextCinemaRequest = Date.now() + CINEMA_EVERY;
+      render();
+    });
+  }
+
+  function isoDay(d) { return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+
+  // Séances d'un jour à partir d'une heure, dans l'ordre ; en semaine, à partir de 18 h
+  function showings(d, from) {
+    var weekend = d.getDay() === 0 || d.getDay() === 6;
+    var min = weekend || from > EVENING ? from : EVENING;
+    var day = isoDay(d);
+    var list = [];
+    films.forEach(function (f) {
+      (f.seances || []).forEach(function (s) {
+        if (s.jour === day && s.heure >= min) {
+          list.push({ time: s.heure, version: /^VO/.test(s.version) ? "VO" : (s.version || "").split(" ")[0].replace("MUET", "Muet"), title: f.titre, poster: f.affiche });
+        }
+      });
+    });
+    list.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+    return { list: list, weekend: weekend };
+  }
+
+  function cinemaProgramme(date) {
+    var today = showings(date, hhmm(date));
+    if (today.list.length) return { title: today.weekend ? "Au Méliès aujourd’hui" : "Ce soir au Méliès", list: today.list };
+    var next = showings(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1), "00:00");
+    return { title: next.weekend ? "Demain au Méliès" : "Demain soir au Méliès", list: next.list };
+  }
+
+  var shownFilms = "";
+  function renderCinema(programme, page) {
+    text($("cinema-title"), programme.title);
+    var list = programme.list.slice(page * FILMS_PER_PAGE, (page + 1) * FILMS_PER_PAGE);
+    var id = JSON.stringify(list);
+    if (id === shownFilms) return;
+    shownFilms = id;
+    var box = $("films");
+    box.textContent = "";
+    function add(parent, tag, name, value) {
+      var el = document.createElement(tag);
+      el.className = name;
+      if (value) el.textContent = value;
+      parent.appendChild(el);
+      return el;
+    }
+    list.forEach(function (f) {
+      var card = add(box, "div", "film");
+      var img = add(card, "img", "");
+      img.alt = "";
+      if (/^https:/.test(f.poster || "")) img.src = f.poster;
+      add(card, "div", "film-title", f.title);
+      add(add(card, "div", "film-time", f.time), "span", "", f.version);
+    });
+  }
+
   /* ---------- Affichage ---------- */
 
   function renderBuses(now) {
@@ -484,7 +582,16 @@
 
     cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
     show($("bus"), withBuses);
-    show($("idle"), !withBuses);
+
+    // Au repos : l'heure, puis les séances du Méliès, une page après l'autre
+    var programme = !withBuses && !night && films.length ? cinemaProgramme(date) : null;
+    var pages = programme ? Math.ceil(programme.list.length / FILMS_PER_PAGE) : 0;
+    var page = Math.floor(now / PAGE_TIME) % (pages + 1);
+    var cinema = page > 0;
+    if (cinema) renderCinema(programme, page - 1);
+    show($("cinema"), cinema);
+    show($("idle"), !withBuses && !cinema);
+    show($("top"), !cinema);
 
     var clocks = document.querySelectorAll(".clock");
     for (var i = 0; i < clocks.length; i++) text(clocks[i], hhmm(date));
@@ -509,11 +616,13 @@
     var now = date.getTime();
     // Si l'horloge de la tablette a reculé, les anciens repères ne valent plus
     if (lastRequest > now) lastRequest = 0;
+    if (nextCinemaRequest - now > CINEMA_EVERY) nextCinemaRequest = 0;
     if (hold.until - now > 6 * 60 * MIN) hold = { until: 0, step: 0 };
 
     if (!document.hidden) {
       if (isPeak(date) && now >= hold.until && now - lastRequest >= AUTO_EVERY) requestBuses();
       if (!isNight(date) && now - lastRainRequest >= RAIN_EVERY) requestRain();
+      if (!isNight(date) && now >= nextCinemaRequest) requestCinema();
     }
     render();
   }
