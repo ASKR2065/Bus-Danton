@@ -122,6 +122,15 @@
   .film-time span { font-size: 5vmin; margin-left: 1.5vmin; color: #a8a8a8; }
   #cinema-hint { font-size: 4vmin; color: #a8a8a8; }
 
+  /* Œuvre du jour, comme un cadre */
+  #art { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; }
+  #art-box { flex: 1 1 auto; min-width: 0; height: 100%; }
+  #art-img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+  #art-side { flex: 0 0 34vmin; padding: 5vmin 3vmin; display: flex; flex-direction: column; justify-content: flex-end; line-height: 1.12; }
+  #art-title { font-size: 6vmin; }
+  #art-artist { font-size: 4.8vmin; color: #a8a8a8; margin-top: 2vmin; }
+  #art-side .clock { font-size: 12vmin; margin-top: 6vmin; line-height: 1; }
+
   #message {
     flex: 0 0 auto;
     font-size: 5vmin;
@@ -155,6 +164,9 @@
     #message { text-align: center; }
     #leave { align-items: center; }
     #lines { margin: 0; flex: 1 1 auto; align-items: center; }
+    #art { flex-direction: column; }
+    #art-img { object-position: center; }
+    #art-side { flex: 0 0 auto; text-align: center; }
     #films { flex-wrap: wrap; }
     .film { width: 50%; }
     .film img { height: 38vmin; }
@@ -222,6 +234,15 @@
     <div id="cinema-hint">Touchez l’écran pour voir les bus</div>
   </div>
 
+  <div id="art" class="hidden">
+    <div id="art-box"><img id="art-img" alt=""></div>
+    <div id="art-side">
+      <div id="art-title"></div>
+      <div id="art-artist"></div>
+      <div class="clock">--:--</div>
+    </div>
+  </div>
+
   <div id="message"></div>
 </div>
 
@@ -238,7 +259,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil.</div>
+  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -283,6 +304,73 @@
   var EVENING = "18:00";        // en semaine, seules les séances du soir
   var FILMS_PER_PAGE = 4;
   var PAGE_TIME = MIN;
+
+  // Œuvres du domaine public, Art Institute of Chicago (CC0) : fichier dans oeuvres/, titre, artiste, date
+  var ART_PAGES = 4;            // 4 pages de 30 s, soit 2 minutes par tour
+  var ARTS = [
+    ["20684", "Rue de Paris, temps de pluie", "Gustave Caillebotte", "1877"],
+    ["28560", "La Chambre à coucher", "Vincent van Gogh", "1889"],
+    ["27992", "Un dimanche à la Grande Jatte", "Georges Seurat", "1884-1886"],
+    ["16571", "Arrivée du train de Normandie, gare Saint-Lazare", "Claude Monet", "1877"],
+    ["61128", "Au Moulin Rouge", "Henri de Toulouse-Lautrec", "1892-1895"],
+    ["14598", "La Plage de Sainte-Adresse", "Claude Monet", "1867"],
+    ["111436", "La Corbeille de pommes", "Paul Cézanne", "vers 1893"],
+    ["56905", "Nocturne en bleu et or", "James McNeill Whistler", "1872"],
+    ["16487", "La Baie de Marseille vue de L’Estaque", "Paul Cézanne", "vers 1885"],
+    ["109780", "L’Amour de l’hiver", "George Bellows", "1914"],
+    ["14572", "Chez la modiste", "Edgar Degas", "1879-1886"],
+    ["19339", "Arlésiennes (Mistral)", "Paul Gauguin", "1888"],
+    ["869", "Le Moulin au grand toit rouge", "Meindert Hobbema", "vers 1665"],
+    ["28849", "Un parc en ville", "William Merritt Chase", "vers 1887"],
+    ["64724", "La Demeure du héron", "George Inness", "1893"],
+    ["76571", "Vue du Cotopaxi", "Frederic Edwin Church", "1857"],
+    ["4796", "Barques de pêche et marchands", "J. M. W. Turner", "1837-1838"],
+    ["14620", "La Promenade sur la falaise, Pourville", "Claude Monet", "1882"],
+    ["87088", "Le Bassin aux nymphéas", "Claude Monet", "1900"],
+    ["81537", "Bordighera", "Claude Monet", "1884"],
+    ["14586", "Le Jardin du poète", "Vincent van Gogh", "1888"],
+    ["14624", "Meules, fin de journée, automne", "Claude Monet", "1890-1891"],
+    ["8980", "Paysage aux deux peupliers", "Vassily Kandinsky", "1912"],
+    ["28862", "Paysanne bêchant devant sa chaumière", "Vincent van Gogh", "vers 1885"],
+    ["109314", "La Pêche au printemps, pont de Clichy", "Vincent van Gogh", "1887"],
+    ["81539", "Au bord de la Seine, Bennecourt", "Claude Monet", "1868"],
+    ["16549", "Pommes et raisins", "Claude Monet", "1880"],
+    ["16554", "La Maison de l’artiste à Argenteuil", "Claude Monet", "1873"],
+    ["4783", "Champ de coquelicots, Giverny", "Claude Monet", "1890-1891"],
+    ["71573", "Jour de congé", "Edward Henry Potthast", "vers 1915"],
+    ["14556", "Auvers, vue panoramique", "Paul Cézanne", "1873-1875"],
+    ["16584", "Le Parlement de Londres", "Claude Monet", "1900-1901"],
+    ["20545", "Rochers à Port-Goulphar, Belle-Île", "Claude Monet", "1886"],
+    ["16544", "Le Pont de Charing Cross, Londres", "Claude Monet", "1901"],
+    ["81555", "Le Déjeuner au restaurant Fournaise", "Pierre-Auguste Renoir", "1875"],
+    ["103139", "Le Pont de Waterloo, temps gris", "Claude Monet", "1900"],
+    ["64957", "Raisins, citrons, poires et pommes", "Vincent van Gogh", "1887"],
+    ["20701", "Le Pont de Waterloo, effet de soleil", "Claude Monet", "1903"],
+    ["14664", "Le Moulin de la Galette", "Henri de Toulouse-Lautrec", "1889"],
+    ["16617", "Chrysanthèmes", "Pierre-Auguste Renoir", "1881-1882"],
+    ["81545", "Meules, coucher de soleil, effet de neige", "Claude Monet", "1890-1891"],
+    ["81557", "Marine", "Pierre-Auguste Renoir", "1879"],
+    ["95654", "Près du lac", "Pierre-Auguste Renoir", "1879-1880"],
+    ["86998", "Sandvika, Norvège", "Claude Monet", "1895"],
+    ["8987", "Tableau au centre vert", "Vassily Kandinsky", "1913"],
+    ["8983", "Tableau avec troïka", "Vassily Kandinsky", "1911"],
+    ["81551", "La Place du Havre, Paris", "Camille Pissarro", "1893"],
+    ["81546", "La Petite Creuse", "Claude Monet", "1889"],
+    ["59927", "Bateaux sur la plage d’Étretat", "Claude Monet", "1885"],
+    ["110541", "Le Crystal Palace", "Camille Pissarro", "1871"],
+    ["14630", "Venise, le palais Dario", "Claude Monet", "1908"],
+    ["96559", "Le Tournant de la route", "Alfred Sisley", "1873"],
+    ["100476", "La Plage de Cabasson", "Henri-Edmond Cross", "1891-1892"],
+    ["27764", "L’Approche de l’orage", "Eugène Boudin", "1864"],
+    ["16633", "La Seine à Port-Marly, tas de sable", "Alfred Sisley", "1875"],
+    ["81540", "Le Départ des bateaux, Étretat", "Claude Monet", "1885"],
+    ["16542", "La Maison du douanier, Varengeville", "Claude Monet", "1897"],
+    ["20530", "La Garenne à Pontoise, neige", "Camille Pissarro", "1879"],
+    ["122130", "Les Andelys, côte d’Aval", "Paul Signac", "1886"],
+    ["87000", "La Fenaison à Éragny", "Camille Pissarro", "1892"],
+    ["81561", "Rue à Moret", "Alfred Sisley", "vers 1890"],
+    ["44017", "Paysage à Chailly", "Frédéric Bazille", "1865"]
+  ];
 
   var DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
   var MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
@@ -532,6 +620,43 @@
     });
   }
 
+  /* ---------- Œuvre du jour ---------- */
+
+  var artDay = "";
+  var artReady = false;
+  var artRetry = 0;
+
+  $("art-img").onload = function () { artReady = true; };
+  $("art-img").onerror = function () { artReady = false; artRetry = Date.now() + CINEMA_RETRY; };
+
+  function loadArt(date) {
+    var day = isoDay(date);
+    var failed = artRetry && date.getTime() >= artRetry;
+    if (day === artDay && !failed) return;
+    artDay = day;
+    artRetry = 0;
+    artReady = false;
+    var number = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+    var art = ARTS[number % ARTS.length];
+    text($("art-title"), art[1]);
+    text($("art-artist"), art[2] + ", " + art[3]);
+    $("art-img").removeAttribute("src");
+    $("art-img").src = "oeuvres/" + art[0] + ".jpg";
+  }
+
+  /* ---------- Mise à jour : recharge la page quand une nouvelle version est en ligne ---------- */
+
+  var pageSource = "";
+  var lastUpdateCheck = 0;
+  function checkUpdate() {
+    lastUpdateCheck = Date.now();
+    get(location.href.split("#")[0], "", function (status, data, x) {
+      if (status !== 200 || x.responseText.indexOf("ART_PAGES") < 0) return;
+      if (!pageSource) pageSource = x.responseText;
+      else if (pageSource !== x.responseText && $("settings").className === "hidden") location.reload();
+    });
+  }
+
   /* ---------- Affichage ---------- */
 
   function renderBuses(now) {
@@ -583,15 +708,18 @@
     cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
     show($("bus"), withBuses);
 
-    // Au repos : l'heure, puis les séances du Méliès, une page après l'autre
+    // Au repos : l'heure, les séances du Méliès, puis l'œuvre du jour
     var programme = !withBuses && !night && films.length ? cinemaProgramme(date) : null;
     var pages = programme ? Math.ceil(programme.list.length / FILMS_PER_PAGE) : 0;
-    var page = Math.floor(now / PAGE_TIME) % (pages + 1);
-    var cinema = page > 0;
+    var artPages = !withBuses && !night && artReady ? ART_PAGES : 0;
+    var page = Math.floor(now / PAGE_TIME) % (1 + pages + artPages);
+    var cinema = page > 0 && page <= pages;
+    var art = page > pages && !error && now >= hold.until;
     if (cinema) renderCinema(programme, page - 1);
     show($("cinema"), cinema);
-    show($("idle"), !withBuses && !cinema);
-    show($("top"), !cinema);
+    show($("art"), art);
+    show($("idle"), !withBuses && !cinema && !art);
+    show($("top"), !cinema && !art);
 
     var clocks = document.querySelectorAll(".clock");
     for (var i = 0; i < clocks.length; i++) text(clocks[i], hhmm(date));
@@ -623,6 +751,8 @@
       if (isPeak(date) && now >= hold.until && now - lastRequest >= AUTO_EVERY) requestBuses();
       if (!isNight(date) && now - lastRainRequest >= RAIN_EVERY) requestRain();
       if (!isNight(date) && now >= nextCinemaRequest) requestCinema();
+      if (!isNight(date)) loadArt(date);
+      if (now - lastUpdateCheck >= CINEMA_EVERY) checkUpdate();
     }
     render();
   }
