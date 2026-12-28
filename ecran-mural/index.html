@@ -512,7 +512,8 @@
   var AUTO_EVERY = MIN;
   var TOUCH_EVERY = 20000;
   var TOUCH_MAX_TOTAL = 500;
-  var FRESH = 3 * MIN;
+  var FRESH = 3 * MIN;          // au-delà, les horaires ne valent plus
+  var TOUCH_SHOW = 2 * MIN;     // durée d’affichage des bus après un toucher
   var BACKOFF = [5, 15, 30, 60];
 
   // Centre de Montreuil, arrondi
@@ -681,6 +682,7 @@
   var films = [];
   var due = {};                 // prochaine demande de chaque source
   var lastTouch = 0;
+  var showUntil = 0;            // fin de l’affichage des bus demandé au toucher
   var loading = false;
   var keyRefused = false;
   var error = "";
@@ -781,7 +783,7 @@
 
   function fail(message) { error = message; errorAt = Date.now(); }
 
-  function requestBuses() {
+  function requestBuses(touched) {
     var key = getKey();
     if (!key || loading || keyRefused) return;
     var now = Date.now();
@@ -797,6 +799,7 @@
       if (list) {
         buses = { at: Date.now(), list: list };
         store("mural_buses", buses);
+        if (touched) showUntil = Date.now() + TOUCH_SHOW;
         hold = { until: 0, step: 0 };
         store("mural_hold", hold);
         error = "";
@@ -827,11 +830,16 @@
     if (!getKey()) { openSettings(""); return; }
     if (keyRefused) { openSettings("Clé refusée"); return; }
     var now = Date.now();
-    if (now < hold.until || now - lastRequest < TOUCH_EVERY) return;
+    if (now < hold.until || now - lastRequest < TOUCH_EVERY) {
+      // Horaires tout juste reçus : les montrer sans nouvelle requête
+      if (isFresh(now)) showUntil = now + TOUCH_SHOW;
+      render();
+      return;
+    }
     if (countRequest(now).n >= TOUCH_MAX_TOTAL) {
       fail("Limite du jour atteinte au toucher");
     } else {
-      requestBuses();
+      requestBuses(true);
     }
     render();
   }
@@ -1632,7 +1640,7 @@
     get(location.href.split("#")[0], "", function (status, data, x) {
       if (status !== 200 || x.responseText.indexOf("ART_PAGES") < 0) return;
       if (!pageSource) pageSource = x.responseText;
-      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !cooking && !eveningAt) location.reload();
+      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !cooking && !eveningAt && Date.now() >= showUntil) location.reload();
     });
   }
 
@@ -1720,7 +1728,7 @@
   function render() {
     var date = new Date();
     var now = date.getTime();
-    var withBuses = isPeak(date) || isFresh(now);
+    var withBuses = isPeak(date) || (now < showUntil && isFresh(now));
     var night = isNight(date) && !withBuses;
 
     cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
@@ -1764,6 +1772,7 @@
     var now = date.getTime();
     // Si l'horloge de la tablette a reculé, les anciens repères ne valent plus
     if (lastRequest > now) lastRequest = 0;
+    if (showUntil - now > TOUCH_SHOW) showUntil = 0;
     if (hold.until - now > 6 * 60 * MIN) hold = { until: 0, step: 0 };
 
     if (!document.hidden) {
@@ -1815,7 +1824,7 @@
     $("key").value = "";
     $("key").blur();
     show($("settings"), false);
-    if (key) requestBuses();
+    if (key) requestBuses(true);
     render();
   }
 
