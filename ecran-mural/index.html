@@ -428,10 +428,10 @@
   // Écrans affichés hors des bus et de la nuit, selon l'heure de fin de la plage.
   // Un écran sans données est sauté ; s'il n'en reste aucun, l'heure s'affiche.
   var PLAYLIST = [
-    { until: 7 * 60 + 50, week: ["nba", "french"], weekend: ["nba", "french"] },
-    { until: 14 * 60, week: ["clock", "art", "shams", "news"], weekend: ["art", "shams", "news", "cinema"] },
+    { until: 7 * 60 + 50, week: ["nba", "french", "shams", "news"], weekend: ["nba", "french", "shams", "news"] },
+    { until: 14 * 60, week: ["clock", "art", "cinema"], weekend: ["art", "cinema"] },
     { until: 17 * 60, week: ["art", "chess", "cinema"], weekend: ["art", "chess", "cinema", "outings"] },
-    { until: 23 * 60, week: ["cinema", "outings", "shams", "news", "sky", "upcoming"], weekend: ["cinema", "outings", "shams", "news", "sky", "upcoming"] }
+    { until: 23 * 60, week: ["cinema", "outings", "sky", "upcoming"], weekend: ["cinema", "outings", "sky", "upcoming"] }
   ];
 
   // Danton, quai 7767 vers Paris : une seule requête par relevé
