@@ -113,14 +113,15 @@
   #cinema-top .clock { font-size: 13vmin; }
   #films { flex: 1 1 auto; display: flex; margin: 3vmin -1.5vmin 0; }
   .film { width: 25%; padding: 0 1.5vmin; }
-  .film img { display: block; width: 100%; height: 45vmin; object-fit: cover; border-radius: 1vmin; background: #1c1c1c; }
+  .film img { display: block; width: 100%; height: 38vmin; object-fit: cover; border-radius: 1vmin; background: #1c1c1c; }
   .film-title {
     font-size: 5vmin; line-height: 1.1; height: 2.2em; margin-top: 2vmin; color: #cfcfcf;
     overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   }
   .film-time { font-size: 10.5vmin; margin-top: 1.5vmin; color: #ffe600; }
   .film-time span { font-size: 5vmin; margin-left: 1.5vmin; color: #a8a8a8; }
-  #cinema-hint { font-size: 4vmin; color: #a8a8a8; }
+  .buttons#cinema-buttons { justify-content: space-between; margin-top: 1vmin; }
+  #cinema-buttons button { flex: 0 0 auto; width: 44vmin; height: 11vmin; font-size: 5.4vmin; }
 
   /* Résultats NBA de la nuit */
   #games { margin-top: 4vmin; }
@@ -185,19 +186,24 @@
   #menu-more { flex: 0 0 auto; display: flex; align-items: center; font-size: 5vmin; color: #a8a8a8; }
   #menu-more svg { flex: 0 0 auto; width: 22vmin; height: 22vmin; background: #fff; border-radius: 1vmin; margin-right: 4vmin; }
 
-  #cook { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; flex-direction: column; padding: 5vmin; background: #000; line-height: 1.15; }
-  #cook .panel-top { font-size: 7vmin; }
-  #cook .clock { font-size: 10vmin; }
+  .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; flex-direction: column; padding: 5vmin; background: #000; line-height: 1.15; }
+  .overlay .panel-top { font-size: 7vmin; }
+  .overlay .clock { font-size: 10vmin; }
   #cook-title { font-size: 6vmin; color: #ffe600; margin: 2vmin 0; }
   #cook-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   #cook-text { font-size: 8vmin; }
   #cook-items { -webkit-column-count: 2; column-count: 2; -webkit-column-gap: 5vmin; column-gap: 5vmin; font-size: 5.6vmin; }
   #cook-items div { padding: 0.9vmin 0; -webkit-column-break-inside: avoid; break-inside: avoid; }
-  #cook-buttons { flex: 0 0 auto; display: flex; margin-top: 3vmin; }
-  #cook-buttons button { flex: 1 1 0; height: 14vmin; border: 0; border-radius: 1.5vmin; background: #2a2a2a; color: #fff; font: inherit; font-size: 6vmin; }
-  #cook-buttons button + button { margin-left: 3vmin; }
-  #cook-buttons #cook-next { background: #ffe600; color: #000; }
-  #cook-buttons .off { visibility: hidden; }
+  .buttons { flex: 0 0 auto; display: flex; margin-top: 3vmin; }
+  .buttons button { flex: 1 1 0; height: 14vmin; border: 0; border-radius: 1.5vmin; background: #2a2a2a; color: #fff; font: inherit; font-size: 6vmin; }
+  .buttons button + button { margin-left: 3vmin; }
+  .buttons #cook-next { background: #ffe600; color: #000; }
+  #evening-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 3vmin; -webkit-column-count: 2; column-count: 2; -webkit-column-gap: 5vmin; column-gap: 5vmin; }
+  .showing { display: flex; align-items: center; height: 11vmin; -webkit-column-break-inside: avoid; break-inside: avoid; }
+  .showing-time { flex: 0 0 auto; width: 19vmin; font-size: 7vmin; line-height: 1; color: #ffe600; }
+  .showing span { color: #a8a8a8; }
+  .showing .clamp { flex: 1 1 0; font-size: 4.8vmin; -webkit-line-clamp: 2; }
+  .buttons .off { visibility: hidden; }
 
   #chess { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; padding: 4vmin; }
   #board { flex: 0 0 auto; width: 92vmin; height: 92vmin; }
@@ -289,7 +295,8 @@
     #art-side { flex: 0 0 auto; text-align: center; }
     #films { flex-wrap: wrap; }
     .film { width: 50%; }
-    .film img { height: 38vmin; }
+    .film img { height: 32vmin; }
+    #evening-list { -webkit-column-count: 1; column-count: 1; }
     .is-idle #side { display: block; }
     .is-idle #rain { margin-top: 3vmin; }
     .is-idle #idle .clock, .is-night #idle .clock { font-size: 38vmin; }
@@ -351,7 +358,7 @@
   <div id="cinema" class="hidden">
     <div id="cinema-top"><div id="cinema-title"></div><div class="clock">--:--</div></div>
     <div id="films"></div>
-    <div id="cinema-hint">Touchez l’écran pour voir les bus</div>
+    <div id="cinema-buttons" class="buttons"><button type="button">Bus</button><button id="cinema-all" type="button">Tous les films</button></div>
   </div>
 
   <div id="nba" class="panel hidden">
@@ -440,11 +447,17 @@
   <div id="message"></div>
 </div>
 
-<div id="cook" class="hidden">
+<div id="cook" class="overlay hidden">
   <div class="panel-top"><div id="cook-name" class="one-line"></div><div class="clock">--:--</div></div>
   <div id="cook-title"></div>
   <div id="cook-body"><div id="cook-items"></div><div id="cook-text"></div></div>
-  <div id="cook-buttons"><button id="cook-back" type="button">Retour</button><button id="cook-previous" type="button">Précédent</button><button id="cook-next" type="button">Suivant</button></div>
+  <div class="buttons"><button id="cook-back" type="button">Retour</button><button id="cook-previous" type="button">Précédent</button><button id="cook-next" type="button">Suivant</button></div>
+</div>
+
+<div id="evening" class="overlay hidden">
+  <div class="panel-top"><div id="evening-title" class="one-line"></div><div class="clock">--:--</div></div>
+  <div id="evening-list"></div>
+  <div class="buttons"><button id="evening-back" type="button">Retour</button></div>
 </div>
 
 <div id="settings" class="hidden">
@@ -515,6 +528,7 @@
   var RETRY = 10 * MIN;
   var EVENING = "18:00";        // en semaine, seules les séances du soir
   var FILMS_PER_PAGE = 4;
+  var EVENING_OPEN = 3 * 60000; // durée d’affichage de tous les films
   var FILMS_MAX = 12;           // les prochaines séances seulement
   var PAGE_TIME = MIN;
 
@@ -867,10 +881,10 @@
 
   function isoDay(d) { return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
 
-  // Séances d'un jour à partir d'une heure, dans l'ordre ; en semaine, à partir de 18 h
-  function showings(d, from) {
+  // Séances d'un jour à partir d'une heure, dans l'ordre ; en semaine ou si « evening », à partir de 18 h
+  function showings(d, from, evening) {
     var weekend = isWeekend(d);
-    var min = weekend || from > EVENING ? from : EVENING;
+    var min = (weekend && !evening) || from > EVENING ? from : EVENING;
     var day = isoDay(d);
     var list = [];
     films.forEach(function (f) {
@@ -903,6 +917,31 @@
       add(card, "div", "film-title", f.title);
       add(add(card, "div", "film-time", f.time), "span", "", f.version);
     });
+  }
+
+  // Toutes les séances du soir, ouvertes par un bouton ; la liste se referme seule
+  var eveningAt = 0;
+
+  function renderEvening(date) {
+    var today = showings(date, hhmm(date), true).list;
+    var list = today.length ? today : showings(sameDay(date, 1), "00:00", true).list;
+    text($("evening-title"), today.length ? "Ce soir au Méliès" : "Demain soir au Méliès");
+    var box = $("evening-list");
+    rebuild(box, list, function (f) {
+      var row = add(box, "div", "showing");
+      add(row, "div", "showing-time", f.time);
+      add(add(row, "div", "clamp", f.title + " "), "span", "", f.version);
+    });
+    if (!list.length) text(box, "Aucune séance annoncée.");
+  }
+  function openEvening() {
+    eveningAt = Date.now();
+    renderEvening(new Date());
+    show($("evening"), true);
+  }
+  function closeEvening() {
+    eveningAt = 0;
+    show($("evening"), false);
   }
 
   /* ---------- NBA ---------- */
@@ -1593,7 +1632,7 @@
     get(location.href.split("#")[0], "", function (status, data, x) {
       if (status !== 200 || x.responseText.indexOf("ART_PAGES") < 0) return;
       if (!pageSource) pageSource = x.responseText;
-      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !cooking) location.reload();
+      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !cooking && !eveningAt) location.reload();
     });
   }
 
@@ -1701,6 +1740,8 @@
     show($("idle"), !withBuses && screen.name === "clock");
     show($("top"), screen.name === "clock");
 
+    if (eveningAt && now - eveningAt > EVENING_OPEN) closeEvening();
+    if (eveningAt) renderEvening(date);
     // Une recette oubliée se referme seule
     if (cooking && now - cookingAt > COOKING_MAX) closeRecipe();
 
@@ -1798,6 +1839,13 @@
       el.addEventListener(name, endPress);
     });
   });
+  // Le bouton « Bus » n'a pas d'action propre : tout l'écran affiche les bus au toucher
+  $("cinema-all").addEventListener("click", function (e) {
+    e.stopPropagation();
+    openEvening();
+  });
+  $("evening-back").addEventListener("click", closeEvening);
+  $("evening").addEventListener("click", function () { if (eveningAt) eveningAt = Date.now(); });
   $("cook-back").addEventListener("click", closeRecipe);
   $("cook-previous").addEventListener("click", function () { showStep(cookingStep - 1); });
   $("cook-next").addEventListener("click", function () { showStep(cookingStep + 1); });
