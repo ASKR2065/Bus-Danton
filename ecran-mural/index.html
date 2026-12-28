@@ -171,11 +171,16 @@
 
   #chess { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; padding: 4vmin; }
   #board { flex: 0 0 auto; width: 92vmin; height: 92vmin; }
-  #board div { float: left; width: 11.5vmin; height: 11.5vmin; font: 9.4vmin/11.5vmin 'DejaVu Sans', 'Noto Sans Symbols', sans-serif; text-align: center; overflow: hidden; }
+  #board div { float: left; position: relative; width: 11.5vmin; height: 11.5vmin; }
+  #board span { position: absolute; font-size: 2.9vmin; line-height: 1; color: #222; }
+  #board .rank { top: 0.4vmin; left: 0.5vmin; }
+  #board .file { bottom: 0.3vmin; right: 0.5vmin; }
+  #board svg { display: block; width: 100%; height: 100%; }
   #board .dark { background: #6f8f5a; }
   #board .light { background: #dfe3cf; }
-  #board .white { color: #fff; -webkit-text-stroke: 0.25vmin #222; }
-  #board .black { color: #111; }
+  #board .move { background: #e8c63a; }
+  #board .white { fill: #fff; stroke: #222; stroke-width: 2.4; }
+  #board .black { fill: #111; }
   #chess-side { flex: 1 1 auto; margin-left: 5vmin; display: flex; flex-direction: column; line-height: 1.12; }
   #chess-side .clock { font-size: 13vmin; line-height: 1; }
   #chess-name { font-size: 7.5vmin; margin-top: 7vmin; }
@@ -1108,7 +1113,16 @@
   /* ---------- Échecs ---------- */
 
   var chess = { day: "", puzzle: null };
-  var PIECES = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  // Dessins des pièces, tirés de la police libre DejaVu Sans : Android n'a pas toujours ces signes
+  var PIECES = {
+    k: "M46.5 41.6Q46.5 41.5 46.6 41.3Q44.9 39.2 42.3 37.8Q38.6 35.8 34.8 35.8Q30.8 35.8 27.2 37.8Q23.5 39.8 21.4 43.5Q19.3 47.2 19.3 51.2Q19.3 55.3 21.3 58.9Q23.4 62.6 27.1 64.6Q28.2 65.3 29.3 65.7H46.5ZM53.5 65.7H70.6Q71.8 65.3 73 64.6Q76.6 62.6 78.7 58.9Q80.7 55.3 80.7 51.2Q80.7 47.2 78.6 43.5Q76.5 39.8 72.9 37.8Q69.2 35.8 65.2 35.8Q61.4 35.8 57.7 37.8Q55.1 39.2 53.4 41.3Q53.5 41.5 53.5 41.6ZM31.1 70.8V86H69V70.8ZM27 90V70.8Q24.9 70.2 23 69.1Q19.5 66.4 16.8 61.5Q14.1 56.6 14.1 51.2Q14.1 45.8 16.9 40.9Q19.6 36 24.6 33.3Q29.5 30.7 34.8 30.7Q38.7 30.7 42.5 32.2V32.1Q42.5 30.3 43.4 28.8Q44.3 27.2 45.9 26.3Q46.6 26 47.4 25.8V23H42V19.5H47.4V15.2H52.6V19.5H58V23H52.6V25.8Q53.4 26 54.1 26.3Q55.6 27.2 56.6 28.8Q57.5 30.3 57.5 32.1V32.2Q61.3 30.7 65.2 30.7Q70.5 30.7 75.4 33.3Q80.3 36 83.1 40.9Q85.8 45.8 85.8 51.2Q85.8 56.6 83.2 61.5Q80.5 66.4 77 69.1Q75.1 70.2 73 70.8V90ZM45.3 32.5Q45.3 33.8 46 34.9Q46.6 35.9 47.7 36.6Q48.8 37.2 50 37.2Q51.2 37.2 52.3 36.6Q53.4 35.9 54 34.9Q54.6 33.8 54.6 32.5Q54.6 31.3 54 30.2Q53.4 29.1 52.3 28.5Q51.2 27.9 50 27.9Q48.8 27.9 47.7 28.5Q46.6 29.1 46 30.2Q45.3 31.3 45.3 32.5ZM66.3 73.5V83.5H33.7V73.5ZM44 63.1H30Q29.1 62.8 28.2 62.2Q25.2 60.5 23.5 57.5Q21.9 54.5 21.9 51.1Q21.9 47.8 23.6 44.8Q25.3 41.7 28.3 40Q31.2 38.3 34.4 38.3Q37.5 38.3 40.6 40Q42.6 41.1 44.1 42.9Q44 43.1 44 43.2ZM56 43.2Q56 43.1 55.9 42.9Q57.4 41.1 59.4 40Q62.5 38.3 65.5 38.3Q68.8 38.3 71.8 40Q74.8 41.7 76.4 44.8Q78.1 47.8 78.1 51.1Q78.1 54.5 76.5 57.5Q74.8 60.5 71.8 62.2Q70.9 62.8 70 63.1H56Z",
+    q: "M20.7 39Q16 38.9 15.4 34.2Q15.4 32.8 16.1 31.5Q16.8 30.2 18.2 29.5Q19.5 28.8 21 28.8Q22.4 28.8 23.7 29.5Q25.1 30.2 25.8 31.5Q26.5 32.8 26.5 34.2Q26.3 37.4 23.4 38.5L35.4 63.8L32.8 28.7Q28.6 28.7 27.7 24Q27.7 22.6 28.5 21.4Q29.2 20.1 30.5 19.4Q31.8 18.8 33.4 18.8Q34.8 18.8 36.1 19.4Q37.4 20.1 38.2 21.4Q38.9 22.6 38.9 24Q38.8 26.3 36.5 28L45.9 65.4L48.1 24.4Q44.8 22.9 44.6 20.5Q44.6 19.1 45.4 17.8Q46.1 16.5 47.5 15.9Q48.8 15.2 50.1 15.2Q51.6 15.2 52.9 15.9Q54.2 16.5 55 17.8Q55.8 19.1 55.8 20.5Q55.6 23.2 52.2 24.4L54.1 65.5L63.4 28.5Q61.1 26.1 61.1 24Q61.1 22.7 61.8 21.4Q62.5 20.1 63.9 19.4Q65.2 18.8 66.6 18.8Q68.1 18.8 69.4 19.4Q70.8 20.1 71.5 21.4Q72.2 22.7 72.2 24Q71.7 28.3 67.4 29.1L62.8 63.8L75.6 38Q73.5 36.3 73.5 34.2Q73.5 32.8 74.2 31.5Q75 30.2 76.3 29.6Q77.6 28.9 79 28.9Q80.5 28.9 81.8 29.6Q83.2 30.2 83.9 31.5Q84.6 32.8 84.6 34.2Q84 38.9 79 38.9L71 62V90H27.9V62ZM68.1 72.2V68.3H31.8V72.2ZM68.1 87.1V83.2H31.8V87.1Z",
+    r: "M66 32.1V27.4H34V32.1ZM69.7 81V75.4H30.3V81ZM42.9 15.2H56.8V23H65.3V15.2H78.8V23.3H73.1V30.5L68.5 38V67.2L73.1 74.7V81.9H78.8V90H21.2V81.9H26.9V74.7L31.6 67.1H31.6V38.1H31.6L26.9 30.5V23.3H21.2V15.2H34.4V23H42.9ZM76.1 87.2V84.5H24V87.2Z",
+    b: "M38.3 64.3Q38.3 61.3 39.9 58.6Q40.3 57.8 40.8 57.1Q37.8 55.2 36 52Q34 48.4 33.9 44.4V44.2Q34 40.2 36 36.6Q38.2 32.8 42.1 30.8Q43.5 30 45 29.5Q43.7 28.6 42.8 27.2Q41.7 25.2 41.7 23.2Q41.7 21 42.9 19.2Q44 17.3 46 16.2Q47.9 15.2 50 15.2Q52 15.2 54 16.2Q55.9 17.3 57.1 19.2Q58.2 21 58.2 23.2Q58.2 25.2 57.1 27.2Q56.3 28.6 55 29.6Q56.4 30 57.9 30.8Q61.8 32.8 63.9 36.6Q66 40.2 66.1 44.2V44.4Q66 48.4 63.9 52Q62.1 55.1 59.2 57Q59.8 57.8 60.1 58.6Q61.7 61.3 61.7 64.3Q61.7 67.2 60.1 69.9L74 90H26L39.5 69.8Q38.3 67.2 38.3 64.3ZM52.9 53.1V46.9H61.5V41.5H52.9V35.3H47V41.5H38.4V46.9H47V53.1Z",
+    n: "M43.6 27.3Q45.4 26.1 45.4 24.2Q45.4 23 44.7 21.5Q43.9 20.1 43.9 19Q43.9 16.7 46.8 15.2Q51.1 19.2 51.5 21.5Q51.8 23.7 51.8 24.3Q51.8 26.7 50.1 27.3H50.3Q50.3 27.3 50.2 27.3Q77 44.3 79.3 90H30.8Q30.1 87.2 30.1 84.3Q30.1 76.3 40.3 69.2Q50.4 62.1 50.4 56.5Q50.4 56.1 50.3 55.8Q47 64.1 41.2 64.1Q41.2 64.1 40.7 64.1Q36.2 71.4 31 71.4Q30.8 71.4 30.7 71.4L33.1 66.2L27.7 70.2Q22 68.8 20.7 64.7Q25.1 53.2 25.1 43.7Q25.1 42.3 25 41Q27.4 35.6 32.3 30.4Q32.5 29.9 32.5 29.4Q32.5 28 31.4 27.4Q30.2 26.8 30.2 25Q30.2 23.1 31.2 19.8Q36.4 21.2 39.2 27.3ZM30.7 40V40.8Q30.9 42.3 31.3 42.3H32.4Q35.8 42.3 35.8 39.9Q35.8 38.2 38 35.8H37.7Q32.9 35.8 31 39ZM25.3 62.5V63.8Q25.3 65.2 26.7 65.2H27.2Q30.8 64.5 30.8 61.8L30.4 60.1Q27.3 60.1 25.3 62.5ZM50.2 31.3 52.8 35.8Q71.5 49.2 71.8 87.4H75.7Q73.5 44.9 50.2 31.3Z",
+    p: "M19.9 90Q19.3 87.2 19.3 84.2Q19.3 76.2 23.5 68.9Q27.6 61.6 34.9 57.7Q36.8 56.6 38.8 55.9Q37.3 54.5 36.2 52.6Q34.1 48.8 34.1 44.7Q34.1 40.5 36.2 36.8Q38.4 33 42.2 30.9Q43.6 30.2 45 29.7Q43.7 28.8 43 27.3Q41.8 25.3 41.8 23.2Q41.8 21.2 42.9 19.2Q44 17.3 46 16.2Q47.9 15.2 50 15.2Q52 15.2 53.9 16.2Q55.9 17.3 57 19.2Q58.1 21.2 58.1 23.2Q58.1 25.3 57.1 27.3Q56.2 28.8 55 29.8Q56.3 30.2 57.8 30.9Q61.6 33 63.7 36.8Q65.9 40.5 65.9 44.7Q65.9 48.8 63.8 52.6Q62.7 54.5 61.2 55.9Q63.1 56.7 65 57.7Q72.4 61.6 76.5 68.9Q80.7 76.2 80.7 84.2Q80.7 87.2 80.1 90Z"
+  };
+  var SVG = "http://www.w3.org/2000/svg";
   var LETTERS = { k: "R", q: "D", r: "T", b: "F", n: "C", p: "" };
 
   function requestChess() {
@@ -1134,6 +1148,32 @@
     return squares;
   }
 
+  // Vrai si la pièce posée en « from » peut aller en « to », cases vides comprises
+  function reaches(squares, from, to) {
+    var dx = to.charCodeAt(0) - from.charCodeAt(0);
+    var dy = to.charAt(1) - from.charAt(1);
+    var ax = Math.abs(dx), ay = Math.abs(dy);
+    var kind = squares[from].toLowerCase();
+    if (kind === "n") return ax * ay === 2;
+    if (!(kind !== "b" && (!dx || !dy)) && !(kind !== "r" && ax === ay)) return false;
+    for (var i = 1; i < Math.max(ax, ay); i++) {
+      if (squares[String.fromCharCode(from.charCodeAt(0) + i * dx / Math.max(ax, ay)) + (Number(from.charAt(1)) + i * dy / Math.max(ax, ay))]) return false;
+    }
+    return true;
+  }
+
+  // Colonne ou rangée de départ, quand deux pièces semblables peuvent aller sur la même case
+  function origin(squares, from, to) {
+    if (!/[qrbn]/i.test(squares[from])) return "";
+    var others = Object.keys(squares).filter(function (sq) {
+      return sq !== from && squares[sq] === squares[from] && reaches(squares, sq, to);
+    });
+    if (!others.length) return "";
+    if (!others.some(function (sq) { return sq.charAt(0) === from.charAt(0); })) return from.charAt(0);
+    if (!others.some(function (sq) { return sq.charAt(1) === from.charAt(1); })) return from.charAt(1);
+    return from;
+  }
+
   // Coups en notation française, sans signaler les échecs
   function solutionText(p) {
     var squares = readBoard(p.fen);
@@ -1154,9 +1194,10 @@
       }
       if (kind === "p" && takes && !squares[to]) delete squares[to.charAt(0) + from.charAt(1)];
       var promoted = move.charAt(4);
+      var start = origin(squares, from, to);
       squares[to] = promoted ? (piece === "P" ? promoted.toUpperCase() : promoted) : piece;
       delete squares[from];
-      return (LETTERS[kind] || (takes ? from.charAt(0) : "")) + (takes ? "x" : "") + to + (promoted ? "=" + LETTERS[promoted] : "");
+      return (LETTERS[kind] || (takes ? from.charAt(0) : "")) + start + (takes ? "x" : "") + to + (promoted ? "=" + LETTERS[promoted] : "");
     }).join(", ");
   }
 
@@ -1164,21 +1205,35 @@
     var p = chess.puzzle;
     var white = p.fen.split(" ")[1] === "w";
     var squares = readBoard(p.fen);
+    var solved = dayMinute(date) >= CHESS_ANSWER;
     var order = [];
     for (var i = 0; i < 64; i++) {
       var n = white ? i : 63 - i;
-      order.push([(n % 8 + (n >> 3)) % 2, squares["abcdefgh".charAt(n % 8) + (8 - (n >> 3))] || ""]);
+      var file = "abcdefgh".charAt(n % 8);
+      var rank = 8 - (n >> 3);
+      // Coordonnées au bord ; après 16 h, le premier coup de la solution est surligné
+      order.push([(n % 8 + (n >> 3)) % 2, squares[file + rank] || "",
+        i % 8 ? "" : rank, i > 55 ? file : "",
+        solved && p.solution[0].slice(0, 4).indexOf(file + rank) % 2 === 0]);
     }
     var box = $("board");
     rebuild(box, order, function (q) {
       var piece = q[1];
-      add(box, "div", (q[0] ? "dark" : "light") + (piece ? (piece < "a" ? " white" : " black") : ""),
-        piece ? PIECES[piece.toLowerCase()] + "\uFE0E" : "");
+      var square = add(box, "div", (q[0] ? "dark" : "light") + (piece ? (piece < "a" ? " white" : " black") : "") + (q[4] ? " move" : ""));
+      if (q[2]) add(square, "span", "rank", q[2]);
+      if (q[3]) add(square, "span", "file", q[3]);
+      if (!piece) return;
+      var svg = document.createElementNS(SVG, "svg");
+      var path = document.createElementNS(SVG, "path");
+      svg.setAttribute("viewBox", "0 2 100 100");
+      path.setAttribute("d", PIECES[piece.toLowerCase()]);
+      svg.appendChild(path);
+      square.appendChild(svg);
     });
     var mate = /mateIn(\d)/.exec((p.themes || []).join(" "));
     text($("chess-goal"), mate ? "Mat en " + mate[1] : "Trouvez le meilleur coup");
     text($("chess-turn"), white ? "Aux blancs de jouer" : "Aux noirs de jouer");
-    text($("chess-solution"), dayMinute(date) >= CHESS_ANSWER ? "Solution : " + solutionText(p) : "Solution à 16 h");
+    text($("chess-solution"), solved ? "Solution : " + solutionText(p) : "Solution à 16 h");
   }
 
   /* ---------- Sorties ---------- */
