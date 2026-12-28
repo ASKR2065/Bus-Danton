@@ -1,5 +1,8 @@
 {
-  "jours": ["mardi", "jeudi"],
+  "jours": [
+    "mardi",
+    "jeudi"
+  ],
   "menus": [
     {
       "date": "2026-12-29",
@@ -10,8 +13,24 @@
           "minutes": 25,
           "personnes": 2,
           "resume": "Lentilles corail, lait de coco, tomates, curry, riz",
-          "ingredients": ["150 g de lentilles corail", "120 g de riz", "20 cl de lait de coco", "200 g de tomates concassées", "1 oignon", "1 gousse d’ail", "1 cuillère à soupe de curry", "1 cuillère à soupe d’huile", "Sel"],
-          "etapes": ["Rincez les lentilles. Émincez l’oignon et l’ail.", "Faites revenir l’oignon 5 minutes dans l’huile, puis ajoutez l’ail et le curry pendant 1 minute.", "Ajoutez les lentilles, les tomates, le lait de coco et 30 cl d’eau.", "Laissez cuire 15 minutes à feu doux en remuant. Ajoutez un peu d’eau si cela accroche.", "Pendant ce temps, faites cuire le riz. Salez le dahl et servez."]
+          "ingredients": [
+            "150 g de lentilles corail",
+            "120 g de riz",
+            "20 cl de lait de coco",
+            "200 g de tomates concassées",
+            "1 oignon",
+            "1 gousse d’ail",
+            "1 cuillère à soupe de curry",
+            "1 cuillère à soupe d’huile",
+            "Sel"
+          ],
+          "etapes": [
+            "Rincez les lentilles. Émincez l’oignon et l’ail.",
+            "Faites revenir l’oignon 5 minutes dans l’huile, puis ajoutez l’ail et le curry pendant 1 minute.",
+            "Ajoutez les lentilles, les tomates, le lait de coco et 30 cl d’eau.",
+            "Laissez cuire 15 minutes à feu doux en remuant. Ajoutez un peu d’eau si cela accroche.",
+            "Pendant ce temps, faites cuire le riz. Salez le dahl et servez."
+          ]
         },
         {
           "nom": "Gratin de pâtes au thon",
@@ -19,8 +38,20 @@
           "minutes": 40,
           "personnes": 2,
           "resume": "Pâtes, 1 boîte de thon, crème, tomates, gruyère",
-          "ingredients": ["200 g de pâtes courtes", "1 boîte de thon (140 g égoutté)", "20 cl de crème", "200 g de tomates concassées", "80 g de gruyère râpé", "Sel, poivre"],
-          "etapes": ["Préchauffez le four à 200 °C.", "Faites cuire les pâtes 2 minutes de moins que le temps indiqué, puis égouttez-les.", "Mélangez les pâtes, le thon émietté, la crème et les tomates. Salez et poivrez.", "Versez dans un plat, couvrez de gruyère et enfournez 20 minutes, jusqu’à ce que le dessus soit doré."]
+          "ingredients": [
+            "200 g de pâtes courtes",
+            "1 boîte de thon (140 g égoutté)",
+            "20 cl de crème",
+            "200 g de tomates concassées",
+            "80 g de gruyère râpé",
+            "Sel et poivre"
+          ],
+          "etapes": [
+            "Préchauffez le four à 200 °C.",
+            "Faites cuire les pâtes 2 minutes de moins que le temps indiqué, puis égouttez-les.",
+            "Mélangez les pâtes, le thon émietté, la crème et les tomates. Salez et poivrez.",
+            "Versez dans un plat, couvrez de gruyère et enfournez 20 minutes, jusqu’à ce que le dessus soit doré."
+          ]
         }
       ]
     },
@@ -33,8 +64,22 @@
           "minutes": 25,
           "personnes": 2,
           "resume": "2 filets de poulet, moutarde, crème, haricots verts",
-          "ingredients": ["2 filets de poulet", "300 g de haricots verts surgelés", "15 cl de crème", "2 cuillères à soupe de moutarde", "1 échalote", "1 cuillère à soupe d’huile", "Sel, poivre"],
-          "etapes": ["Faites cuire les haricots verts à l’eau bouillante salée, selon le temps du paquet.", "Coupez le poulet en morceaux et faites-le dorer 8 minutes dans l’huile, à feu moyen.", "Ajoutez l’échalote émincée et laissez cuire 2 minutes.", "Ajoutez la moutarde et la crème, puis laissez mijoter 5 minutes. Le poulet ne doit plus être rosé à cœur.", "Poivrez et servez avec les haricots verts."]
+          "ingredients": [
+            "2 filets de poulet",
+            "300 g de haricots verts surgelés",
+            "15 cl de crème",
+            "2 cuillères à soupe de moutarde",
+            "1 échalote",
+            "1 cuillère à soupe d’huile",
+            "Sel et poivre"
+          ],
+          "etapes": [
+            "Faites cuire les haricots verts à l’eau bouillante salée, selon le temps du paquet.",
+            "Coupez le poulet en morceaux et faites-le dorer 8 minutes dans l’huile, à feu moyen.",
+            "Ajoutez l’échalote émincée et laissez cuire 2 minutes.",
+            "Ajoutez la moutarde et la crème, puis laissez mijoter 5 minutes. Le poulet ne doit plus être rosé à cœur.",
+            "Poivrez et servez avec les haricots verts."
+          ]
         },
         {
           "nom": "Papillotes de saumon aux poireaux",
@@ -42,8 +87,23 @@
           "minutes": 40,
           "personnes": 2,
           "resume": "2 pavés de saumon, 2 poireaux, citron, crème, riz",
-          "ingredients": ["2 pavés de saumon", "2 poireaux", "120 g de riz", "1 citron", "4 cuillères à soupe de crème", "1 noix de beurre", "Sel, poivre"],
-          "etapes": ["Préchauffez le four à 200 °C.", "Lavez et émincez les poireaux, puis faites-les fondre 10 minutes dans le beurre. Ajoutez la crème, salez et poivrez.", "Répartissez les poireaux sur deux feuilles de papier cuisson. Posez le saumon dessus, avec une rondelle de citron.", "Fermez les papillotes et enfournez 15 minutes.", "Pendant ce temps, faites cuire le riz."]
+          "ingredients": [
+            "2 pavés de saumon",
+            "2 poireaux",
+            "120 g de riz",
+            "1 citron",
+            "5 cl de crème",
+            "1 noix de beurre",
+            "Papier cuisson",
+            "Sel et poivre"
+          ],
+          "etapes": [
+            "Préchauffez le four à 200 °C.",
+            "Lavez et émincez les poireaux, puis faites-les fondre 10 minutes dans le beurre. Ajoutez la crème, salez et poivrez.",
+            "Répartissez les poireaux sur deux feuilles de papier cuisson. Posez le saumon dessus, avec une rondelle de citron.",
+            "Fermez les papillotes et enfournez 15 minutes.",
+            "Pendant ce temps, faites cuire le riz."
+          ]
         }
       ]
     }
