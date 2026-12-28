@@ -122,6 +122,20 @@
   .film-time span { font-size: 5vmin; margin-left: 1.5vmin; color: #a8a8a8; }
   #cinema-hint { font-size: 4vmin; color: #a8a8a8; }
 
+  /* Résultats NBA de la nuit */
+  #nba { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  #nba-top { display: flex; align-items: center; justify-content: space-between; font-size: 9vmin; }
+  #nba-top .clock { font-size: 13vmin; }
+  #games { margin-top: 4vmin; }
+  .game { display: flex; align-items: center; padding: 2.6vmin 0; border-top: 0.4vmin solid #2a2a2a; font-size: 8vmin; color: #8a8a8a; white-space: nowrap; }
+  .game .home { flex: 1 1 0; text-align: right; }
+  .game .away { flex: 1 1 0; }
+  .game .score { flex: 0 0 auto; width: 54vmin; display: flex; justify-content: center; font-size: 11vmin; font-variant-numeric: tabular-nums; }
+  .game .points { width: 21vmin; text-align: center; }
+  .game .won { color: #fff; }
+  .game .points.won { color: #ffe600; }
+  #nba-best { font-size: 6.5vmin; color: #a8a8a8; margin-top: 1.5vmin; }
+
   /* Œuvre du jour, comme un cadre */
   #art { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; }
   #art-box { flex: 1 1 auto; min-width: 0; height: 100%; }
@@ -164,6 +178,9 @@
     #message { text-align: center; }
     #leave { align-items: center; }
     #lines { margin: 0; flex: 1 1 auto; align-items: center; }
+    .game { font-size: 5.8vmin; }
+    .game .score { width: 40vmin; font-size: 9vmin; }
+    .game .points { width: 15vmin; }
     #art { flex-direction: column; }
     #art-img { object-position: center; }
     #art-side { flex: 0 0 auto; text-align: center; }
@@ -234,6 +251,12 @@
     <div id="cinema-hint">Touchez l’écran pour voir les bus</div>
   </div>
 
+  <div id="nba" class="hidden">
+    <div id="nba-top"><div>NBA cette nuit</div><div class="clock">--:--</div></div>
+    <div id="games"></div>
+    <div id="nba-best"></div>
+  </div>
+
   <div id="art" class="hidden">
     <div id="art-box"><img id="art-img" alt=""></div>
     <div id="art-side">
@@ -259,7 +282,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. Œuvres : Art Institute of Chicago.</div>
+  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -271,7 +294,8 @@
   // Heures en minutes depuis minuit
   var PEAKS = [[7 * 60 + 50, 10 * 60 + 30], [17 * 60, 20 * 60]];
   var NIGHT_START = 23 * 60;
-  var NIGHT_END = 6 * 60 + 30;
+  var NIGHT_END = 7 * 60;
+  var NBA_TIME = [7 * 60, 7 * 60 + 50];
 
   // Danton, quai 7767 vers Paris : une seule requête par relevé
   var BUS_URL = "https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=STIF:StopArea:SP:71796:";
@@ -304,6 +328,10 @@
   var EVENING = "18:00";        // en semaine, seules les séances du soir
   var FILMS_PER_PAGE = 4;
   var PAGE_TIME = MIN;
+
+  // Source gratuite mais non officielle : sans réponse, l'écran NBA ne s'affiche pas
+  var NBA_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=";
+  var GAMES_PER_PAGE = 4;
 
   // Œuvres du domaine public, Art Institute of Chicago (CC0) : fichier dans oeuvres/, titre, artiste, date
   var ART_PAGES = 4;            // 4 pages de 30 s, soit 2 minutes par tour
@@ -620,6 +648,71 @@
     });
   }
 
+  /* ---------- NBA ---------- */
+
+  var nba = { day: "", games: [], best: "" };
+  var nextNbaRequest = 0;
+
+  function isNbaTime(d) {
+    var m = dayMinute(d);
+    return m >= NBA_TIME[0] && m < NBA_TIME[1];
+  }
+
+  // Les matchs de la nuit portent la date américaine de la veille
+  function requestNba(date) {
+    var day = isoDay(date);
+    var eve = isoDay(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1));
+    nextNbaRequest = date.getTime() + CINEMA_RETRY;
+    get(NBA_URL + eve.replace(/-/g, ""), "", function (status, data) {
+      if (status !== 200 || !data || !data.events) return;
+      var best = null;
+      var games = [];
+      data.events.forEach(function (event) {
+        var match = (event.competitions || [])[0];
+        if (!match || !event.status || !event.status.type || !event.status.type.completed) return;
+        var game = {};
+        match.competitors.forEach(function (c) {
+          game[c.homeAway] = { name: c.team.shortDisplayName, score: Number(c.score) };
+          (c.leaders || []).forEach(function (l) {
+            var top = l.name === "points" && l.leaders && l.leaders[0];
+            if (top && (!best || top.value > best.value)) best = { value: top.value, name: top.athlete.shortName };
+          });
+        });
+        if (game.home && game.away) games.push(game);
+      });
+      nba = { day: day, games: games, best: best ? "Meilleur marqueur : " + best.name + ", " + best.value + " points" : "" };
+      render();
+    });
+  }
+
+  var shownGames = "";
+  function renderNba(page) {
+    text($("nba-best"), nba.best);
+    var list = nba.games.slice(page * GAMES_PER_PAGE, (page + 1) * GAMES_PER_PAGE);
+    var id = JSON.stringify(list);
+    if (id === shownGames) return;
+    shownGames = id;
+    var box = $("games");
+    box.textContent = "";
+    function add(parent, name, value) {
+      var el = document.createElement("div");
+      el.className = name;
+      if (value !== undefined) el.textContent = value;
+      parent.appendChild(el);
+      return el;
+    }
+    list.forEach(function (g) {
+      var awayWon = g.away.score > g.home.score;
+      var row = add(box, "game");
+      add(row, "away" + (awayWon ? " won" : ""), g.away.name);
+      var score = add(row, "score");
+      add(score, "points" + (awayWon ? " won" : ""), g.away.score);
+      add(score, "", "–");
+      add(score, "points" + (awayWon ? "" : " won"), g.home.score);
+      add(row, "home" + (awayWon ? "" : " won"), g.home.name);
+    });
+  }
+
   /* ---------- Œuvre du jour ---------- */
 
   var artDay = "";
@@ -708,18 +801,23 @@
     cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
     show($("bus"), withBuses);
 
-    // Au repos : l'heure, les séances du Méliès, puis l'œuvre du jour
-    var programme = !withBuses && !night && films.length ? cinemaProgramme(date) : null;
+    // De 7 h à 7 h 50, s'il y a eu des matchs : l'heure et la NBA seulement
+    var nbaPages = !withBuses && isNbaTime(date) && nba.day === isoDay(date) ? Math.ceil(nba.games.length / GAMES_PER_PAGE) : 0;
+    // Sinon, au repos : l'heure, les séances du Méliès, puis l'œuvre du jour
+    var programme = !withBuses && !night && !nbaPages && films.length ? cinemaProgramme(date) : null;
     var pages = programme ? Math.ceil(programme.list.length / FILMS_PER_PAGE) : 0;
-    var artPages = !withBuses && !night && artReady ? ART_PAGES : 0;
-    var page = Math.floor(now / PAGE_TIME) % (1 + pages + artPages);
-    var cinema = page > 0 && page <= pages;
-    var art = page > pages && !error && now >= hold.until;
+    var artPages = !withBuses && !night && !nbaPages && artReady ? ART_PAGES : 0;
+    var page = Math.floor(now / PAGE_TIME) % (1 + nbaPages + pages + artPages);
+    var basket = nbaPages > 0 && page > 0;
+    var cinema = !basket && page > 0 && page <= pages;
+    var art = !basket && page > pages && !error && now >= hold.until;
     if (cinema) renderCinema(programme, page - 1);
     show($("cinema"), cinema);
+    if (basket) renderNba(page - 1);
+    show($("nba"), basket);
     show($("art"), art);
-    show($("idle"), !withBuses && !cinema && !art);
-    show($("top"), !cinema && !art);
+    show($("idle"), !withBuses && !cinema && !art && !basket);
+    show($("top"), !cinema && !art && !basket);
 
     var clocks = document.querySelectorAll(".clock");
     for (var i = 0; i < clocks.length; i++) text(clocks[i], hhmm(date));
@@ -745,12 +843,14 @@
     // Si l'horloge de la tablette a reculé, les anciens repères ne valent plus
     if (lastRequest > now) lastRequest = 0;
     if (nextCinemaRequest - now > CINEMA_EVERY) nextCinemaRequest = 0;
+    if (nextNbaRequest - now > CINEMA_EVERY) nextNbaRequest = 0;
     if (hold.until - now > 6 * 60 * MIN) hold = { until: 0, step: 0 };
 
     if (!document.hidden) {
       if (isPeak(date) && now >= hold.until && now - lastRequest >= AUTO_EVERY) requestBuses();
       if (!isNight(date) && now - lastRainRequest >= RAIN_EVERY) requestRain();
       if (!isNight(date) && now >= nextCinemaRequest) requestCinema();
+      if (isNbaTime(date) && now >= nextNbaRequest) requestNba(date);
       if (!isNight(date)) loadArt(date);
       if (now - lastUpdateCheck >= CINEMA_EVERY) checkUpdate();
     }
