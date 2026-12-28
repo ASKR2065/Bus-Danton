@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus du soir</title>
+<style>
+  body { margin: 0 auto; max-width: 38rem; padding: 1.25rem; background: #fff; color: #1a1a1a; font: 1.125rem/1.5 -apple-system, Roboto, "Segoe UI", sans-serif; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0.5rem 0 1rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+  details { border-top: 1px solid #ccc; }
+  details:last-child { border-bottom: 1px solid #ccc; }
+  summary { padding: 0.9rem 0; cursor: pointer; font-weight: 600; }
+  .meta { display: block; font-weight: 400; color: #5a5a5a; font-size: 1rem; }
+  ul, ol { margin: 0 0 1.25rem; padding-left: 1.5rem; }
+  li { margin: 0.35rem 0; }
+  h3 { font-size: 1rem; margin: 0.25rem 0; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #111; color: #eee; }
+    details, details:last-child { border-color: #3a3a3a; }
+    .meta { color: #aaa; }
+  }
+</style>
+</head>
+<body>
+<h1>Menus du soir</h1>
+<div id="menus">Chargement…</div>
+<script>
+(function () {
+  "use strict";
+  var box = document.getElementById("menus");
+
+  function add(parent, tag, value) {
+    var el = document.createElement(tag);
+    if (value !== undefined) el.textContent = value;
+    parent.appendChild(el);
+    return el;
+  }
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+
+  function show(data) {
+    var now = new Date();
+    var today = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate());
+    var next = data.menus.filter(function (m) { return m.date >= today; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    box.textContent = next.length ? "" : "Les prochains menus arrivent dimanche.";
+    next.forEach(function (menu) {
+      var date = new Date(menu.date + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+      add(box, "h2", menu.date === today ? "Ce soir" : date.charAt(0).toUpperCase() + date.slice(1));
+      menu.recettes.forEach(function (recipe) {
+        var details = add(box, "details");
+        var summary = add(details, "summary", recipe.nom);
+        add(summary, "span", recipe.type + ", " + recipe.minutes + " min, pour " + recipe.personnes).className = "meta";
+        add(details, "h3", "Ingrédients");
+        var items = add(details, "ul");
+        recipe.ingredients.forEach(function (i) { add(items, "li", i); });
+        add(details, "h3", "Préparation");
+        var steps = add(details, "ol");
+        recipe.etapes.forEach(function (e) { add(steps, "li", e); });
+      });
+    });
+  }
+
+  fetch("menus.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(show)
+    .catch(function () { box.textContent = "Impossible de charger les menus. Vérifiez la connexion, puis rechargez la page."; });
+})();
+</script>
+</body>
+</html>
