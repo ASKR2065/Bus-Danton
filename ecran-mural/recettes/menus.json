@@ -8,13 +8,15 @@
       "date": "2026-12-29",
       "recettes": [
         {
-          "nom": "Dahl de lentilles corail",
+          "nom": "Dahl de lentilles au poulet",
           "type": "Rapide",
-          "minutes": 25,
+          "minutes": 30,
           "personnes": 2,
-          "resume": "Lentilles corail, lait de coco, tomates, curry, riz",
+          "proteines": 45,
+          "resume": "Poulet, lentilles corail, lait de coco, tomates, riz",
           "ingredients": [
-            "150 g de lentilles corail",
+            "200 g de filet de poulet",
+            "120 g de lentilles corail",
             "120 g de riz",
             "20 cl de lait de coco",
             "200 g de tomates concassées",
@@ -25,10 +27,10 @@
             "Sel"
           ],
           "etapes": [
-            "Rincez les lentilles. Émincez l’oignon et l’ail.",
-            "Faites revenir l’oignon 5 minutes dans l’huile, puis ajoutez l’ail et le curry pendant 1 minute.",
-            "Ajoutez les lentilles, les tomates, le lait de coco et 30 cl d’eau.",
-            "Laissez cuire 15 minutes à feu doux en remuant. Ajoutez un peu d’eau si cela accroche.",
+            "Rincez les lentilles. Émincez l’oignon et l’ail, et coupez le poulet en petits morceaux.",
+            "Faites dorer le poulet et l’oignon 6 minutes dans l’huile, puis ajoutez l’ail et le curry pendant 1 minute.",
+            "Ajoutez les lentilles, les tomates, le lait de coco et 25 cl d’eau.",
+            "Laissez cuire 15 minutes à feu doux en remuant. Le poulet ne doit plus être rosé à cœur.",
             "Pendant ce temps, faites cuire le riz. Salez le dahl et servez."
           ]
         },
@@ -37,10 +39,11 @@
           "type": "Au four",
           "minutes": 40,
           "personnes": 2,
+          "proteines": 45,
           "resume": "Pâtes, 1 boîte de thon, crème, tomates, gruyère",
           "ingredients": [
             "200 g de pâtes courtes",
-            "1 boîte de thon (140 g égoutté)",
+            "1 boîte de thon au naturel (140 g égoutté)",
             "20 cl de crème",
             "200 g de tomates concassées",
             "80 g de gruyère râpé",
@@ -59,50 +62,53 @@
       "date": "2026-12-31",
       "recettes": [
         {
-          "nom": "Poulet à la moutarde",
+          "nom": "Bœuf sauté au brocoli",
           "type": "Rapide",
           "minutes": 25,
           "personnes": 2,
-          "resume": "2 filets de poulet, moutarde, crème, haricots verts",
+          "proteines": 41,
+          "resume": "Bœuf en lanières, brocoli, sauce soja, ail, riz",
           "ingredients": [
-            "2 filets de poulet",
-            "300 g de haricots verts surgelés",
-            "15 cl de crème",
-            "2 cuillères à soupe de moutarde",
-            "1 échalote",
+            "300 g de bœuf à griller, en lanières",
+            "300 g de brocoli",
+            "120 g de riz",
+            "3 cuillères à soupe de sauce soja",
+            "1 gousse d’ail",
+            "1 cuillère à café de miel",
             "1 cuillère à soupe d’huile",
-            "Sel et poivre"
+            "Poivre"
           ],
           "etapes": [
-            "Faites cuire les haricots verts à l’eau bouillante salée, selon le temps du paquet.",
-            "Coupez le poulet en morceaux et faites-le dorer 8 minutes dans l’huile, à feu moyen.",
-            "Ajoutez l’échalote émincée et laissez cuire 2 minutes.",
-            "Ajoutez la moutarde et la crème, puis laissez mijoter 5 minutes. Le poulet ne doit plus être rosé à cœur.",
-            "Poivrez et servez avec les haricots verts."
+            "Faites cuire le riz. Coupez le brocoli en petits bouquets et hachez l’ail.",
+            "Faites cuire le brocoli 4 minutes à l’eau bouillante, puis égouttez-le.",
+            "Saisissez le bœuf 2 à 3 minutes dans l’huile très chaude, en remuant, jusqu’à ce qu’il soit doré.",
+            "Ajoutez l’ail, le brocoli, la sauce soja et le miel. Mélangez 2 minutes à feu vif.",
+            "Poivrez et servez avec le riz."
           ]
         },
         {
-          "nom": "Papillotes de saumon aux poireaux",
+          "nom": "Saumon en papillote et lentilles",
           "type": "Au four",
           "minutes": 40,
           "personnes": 2,
-          "resume": "2 pavés de saumon, 2 poireaux, citron, crème, riz",
+          "proteines": 45,
+          "resume": "2 pavés de saumon, lentilles vertes, poireaux, citron",
           "ingredients": [
-            "2 pavés de saumon",
+            "2 pavés de saumon (280 g en tout)",
+            "120 g de lentilles vertes",
             "2 poireaux",
-            "120 g de riz",
             "1 citron",
-            "5 cl de crème",
+            "2 cuillères à soupe de crème",
             "1 noix de beurre",
             "Papier cuisson",
             "Sel et poivre"
           ],
           "etapes": [
-            "Préchauffez le four à 200 °C.",
+            "Préchauffez le four à 200 °C. Faites cuire les lentilles à l’eau, 25 minutes environ.",
             "Lavez et émincez les poireaux, puis faites-les fondre 10 minutes dans le beurre. Ajoutez la crème, salez et poivrez.",
             "Répartissez les poireaux sur deux feuilles de papier cuisson. Posez le saumon dessus, avec une rondelle de citron.",
-            "Fermez les papillotes et enfournez 15 minutes.",
-            "Pendant ce temps, faites cuire le riz."
+            "Fermez les papillotes et enfournez 15 minutes. Le saumon est cuit quand il se défait à la fourchette.",
+            "Égouttez les lentilles, salez-les et servez avec le saumon."
           ]
         }
       ]
