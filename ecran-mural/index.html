@@ -123,9 +123,6 @@
   #cinema-hint { font-size: 4vmin; color: #a8a8a8; }
 
   /* Résultats NBA de la nuit */
-  #nba { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-  #nba-top { display: flex; align-items: center; justify-content: space-between; font-size: 9vmin; }
-  #nba-top .clock { font-size: 13vmin; }
   #games { margin-top: 4vmin; }
   .game { display: flex; align-items: center; padding: 2.6vmin 0; border-top: 0.4vmin solid #2a2a2a; font-size: 8vmin; color: #8a8a8a; white-space: nowrap; }
   .game .home { flex: 1 1 0; text-align: right; }
@@ -135,6 +132,55 @@
   .game .won { color: #fff; }
   .game .points.won { color: #ffe600; }
   #nba-best { font-size: 6.5vmin; color: #a8a8a8; margin-top: 1.5vmin; }
+
+  /* Écrans à liste : Français en NBA, NBA à venir, actu, sorties, ciel */
+  .panel { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .panel-top { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; font-size: 9vmin; }
+  .panel-top .clock { font-size: 13vmin; }
+  .rows { margin-top: 3.5vmin; }
+  .row { display: flex; align-items: center; border-top: 0.4vmin solid #2a2a2a; }
+  .one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .small { color: #a8a8a8; font-size: 5vmin; }
+  .grow { flex: 1 1 0; min-width: 0; }
+
+  #french .row { padding: 1.7vmin 0; font-size: 8.5vmin; }
+  .stat { flex: 0 0 auto; width: 25vmin; text-align: right; font-size: 11vmin; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 5vmin; color: #a8a8a8; margin-left: 1.2vmin; }
+  .stat.main { color: #ffe600; }
+
+  #upcoming .row { padding: 3.4vmin 0; font-size: 9vmin; }
+  .hour { flex: 0 0 auto; width: 36vmin; font-size: 12.5vmin; font-variant-numeric: tabular-nums; }
+
+  #outings .row { padding: 2.2vmin 0; font-size: 6.2vmin; }
+  #outings .clamp { -webkit-line-clamp: 2; }
+  #outings .small { font-size: 5.6vmin; margin-top: 1vmin; }
+  .free { color: #ffe600; }
+
+  #news-lead { flex: 0 0 auto; display: flex; align-items: center; margin: 3.5vmin 0; }
+  #news-photo { flex: 0 0 auto; display: block; width: 60vmin; height: 40vmin; object-fit: cover; border-radius: 1vmin; margin-right: 4vmin; }
+  .clamp { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; line-height: 1.12; }
+  #news-title { font-size: 7.4vmin; -webkit-line-clamp: 5; }
+  #news-more .clamp { font-size: 5.8vmin; -webkit-line-clamp: 2; }
+  #news-more .row { padding: 2vmin 0; }
+
+  #chess { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; padding: 4vmin; }
+  #board { flex: 0 0 auto; width: 92vmin; height: 92vmin; }
+  #board div { float: left; width: 11.5vmin; height: 11.5vmin; font: 9.4vmin/11.5vmin 'DejaVu Sans', 'Noto Sans Symbols', sans-serif; text-align: center; overflow: hidden; }
+  #board .dark { background: #6f8f5a; }
+  #board .light { background: #dfe3cf; }
+  #board .white { color: #fff; -webkit-text-stroke: 0.25vmin #222; }
+  #board .black { color: #111; }
+  #chess-side { flex: 1 1 auto; margin-left: 5vmin; display: flex; flex-direction: column; line-height: 1.12; }
+  #chess-side .clock { font-size: 13vmin; line-height: 1; }
+  #chess-name { font-size: 7.5vmin; margin-top: 7vmin; }
+  #chess-goal { font-size: 8.5vmin; color: #ffe600; margin-top: 5vmin; }
+  #chess-turn { font-size: 6vmin; margin-top: 2vmin; }
+  #chess-solution { font-size: 5.5vmin; color: #a8a8a8; margin-top: auto; }
+
+  #sky-body { flex: 1 1 auto; display: flex; align-items: center; min-height: 0; }
+  #sky svg { flex: 0 0 auto; width: 64vmin; height: 64vmin; margin: 0 9vmin 0 4vmin; }
+  .sky-label { font-size: 6vmin; color: #a8a8a8; }
+  .sky-value { font-size: 9vmin; margin: 0.5vmin 0 4vmin; }
 
   /* Œuvre du jour, comme un cadre */
   #art { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; }
@@ -181,6 +227,20 @@
     .game { font-size: 5.8vmin; }
     .game .score { width: 40vmin; font-size: 9vmin; }
     .game .points { width: 15vmin; }
+    .stat { width: 17vmin; font-size: 7.5vmin; }
+    .stat span { font-size: 3.6vmin; }
+    #french .row { font-size: 6vmin; }
+    .hour { width: 27vmin; font-size: 9vmin; }
+    #upcoming .row { font-size: 6.5vmin; }
+    #outings .row { font-size: 5.4vmin; }
+    #news-title { flex: 0 0 auto; }
+    #outings .small { font-size: 4.5vmin; }
+    .panel-top { font-size: 7.5vmin; }
+    #news-lead, #sky-body, #chess { flex-direction: column; }
+    #news-photo { width: 84vmin; height: 52vmin; margin: 0 0 3vmin; }
+    #sky-body { justify-content: center; text-align: center; }
+    #sky svg { margin: 0 0 6vmin; }
+    #chess-side { margin: 5vmin 0 0; text-align: center; }
     #art { flex-direction: column; }
     #art-img { object-position: center; }
     #art-side { flex: 0 0 auto; text-align: center; }
@@ -251,10 +311,64 @@
     <div id="cinema-hint">Touchez l’écran pour voir les bus</div>
   </div>
 
-  <div id="nba" class="hidden">
-    <div id="nba-top"><div>NBA cette nuit</div><div class="clock">--:--</div></div>
+  <div id="nba" class="panel hidden">
+    <div class="panel-top"><div id="nba-title">NBA cette nuit</div><div class="clock">--:--</div></div>
     <div id="games"></div>
     <div id="nba-best"></div>
+  </div>
+
+  <div id="french" class="panel hidden">
+    <div class="panel-top"><div id="french-title">Les Français en NBA</div><div class="clock">--:--</div></div>
+    <div id="french-rows" class="rows"></div>
+  </div>
+
+  <div id="upcoming" class="panel hidden">
+    <div class="panel-top"><div id="upcoming-title">NBA la nuit prochaine</div><div class="clock">--:--</div></div>
+    <div id="upcoming-rows" class="rows"></div>
+  </div>
+
+  <div id="outings" class="panel hidden">
+    <div class="panel-top"><div id="outings-title">Sortir ce soir</div><div class="clock">--:--</div></div>
+    <div id="outings-rows" class="rows"></div>
+  </div>
+
+  <div id="news" class="panel hidden">
+    <div class="panel-top"><div id="news-heading">Actu basket</div><div class="clock">--:--</div></div>
+    <div id="news-lead"><img id="news-photo" alt=""><div id="news-title" class="clamp grow"></div></div>
+    <div id="news-more"></div>
+  </div>
+
+  <div id="sky" class="panel hidden">
+    <div class="panel-top"><div id="sky-title">Le ciel ce soir</div><div class="clock">--:--</div></div>
+    <div id="sky-body">
+      <svg viewBox="-105 -105 210 210">
+        <circle r="100" fill="#1b1b1f"/>
+        <path id="moon-light" fill="#e6e1cc"/>
+        <g fill="#8f8a78" opacity="0.4">
+          <circle cx="-35" cy="-35" r="19"/><circle cx="-5" cy="-50" r="12"/><circle cx="-50" cy="12" r="15"/>
+          <circle cx="-18" cy="25" r="8"/><circle cx="35" cy="-20" r="14"/><circle cx="25" cy="50" r="10"/>
+        </g>
+      </svg>
+      <div>
+        <div class="sky-label" id="moon-name"></div>
+        <div class="sky-value" id="moon-lit"></div>
+        <div class="sky-label" id="moon-event"></div>
+        <div class="sky-value" id="moon-time"></div>
+        <div class="sky-label">Soleil demain</div>
+        <div class="sky-value" id="sun-times"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chess" class="hidden">
+    <div id="board"></div>
+    <div id="chess-side">
+      <div class="clock">--:--</div>
+      <div id="chess-name">Échecs : le problème du jour</div>
+      <div id="chess-goal"></div>
+      <div id="chess-turn"></div>
+      <div id="chess-solution"></div>
+    </div>
   </div>
 
   <div id="art" class="hidden">
@@ -282,7 +396,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Œuvres : Art Institute of Chicago.</div>
+  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu : L’Équipe. Échecs : Lichess. Sorties : Ville de Paris. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -295,7 +409,15 @@
   var PEAKS = [[7 * 60 + 50, 10 * 60 + 30], [17 * 60, 20 * 60]];
   var NIGHT_START = 23 * 60;
   var NIGHT_END = 7 * 60;
-  var NBA_TIME = [7 * 60, 7 * 60 + 50];
+
+  // Écrans affichés hors des bus et de la nuit, selon l'heure de fin de la plage.
+  // Un écran sans données est sauté ; s'il n'en reste aucun, l'heure s'affiche.
+  var PLAYLIST = [
+    { until: 7 * 60 + 50, week: ["nba", "french"], weekend: ["nba", "french"] },
+    { until: 14 * 60, week: ["clock", "art", "news"], weekend: ["art", "news", "cinema"] },
+    { until: 17 * 60, week: ["art", "chess", "cinema"], weekend: ["art", "chess", "cinema", "outings"] },
+    { until: 23 * 60, week: ["cinema", "outings", "news", "sky", "upcoming"], weekend: ["cinema", "outings", "news", "sky", "upcoming"] }
+  ];
 
   // Danton, quai 7767 vers Paris : une seule requête par relevé
   var BUS_URL = "https://prim.iledefrance-mobilites.fr/marketplace/stop-monitoring?MonitoringRef=STIF:StopArea:SP:71796:";
@@ -323,15 +445,38 @@
 
   // Programme publié par la page Programme-Melies, sur le même domaine
   var CINEMA_URL = "https://askr2065.github.io/Programme-Melies/programme.json";
-  var CINEMA_EVERY = 60 * MIN;
-  var CINEMA_RETRY = 10 * MIN;
+  var REFRESH = 60 * MIN;
+  var RETRY = 10 * MIN;
   var EVENING = "18:00";        // en semaine, seules les séances du soir
   var FILMS_PER_PAGE = 4;
+  var FILMS_MAX = 12;           // les prochaines séances seulement
   var PAGE_TIME = MIN;
 
   // Source gratuite mais non officielle : sans réponse, l'écran NBA ne s'affiche pas
   var NBA_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=";
-  var GAMES_PER_PAGE = 4;
+  var NBA_GAME_URL = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=";
+  var ROWS_PER_PAGE = 4;
+  // Joueurs français, par identifiant ESPN ; à compléter à chaque saison
+  var FRENCH = {
+    "5104157": "Victor Wembanyama", "3032976": "Rudy Gobert", "5160992": "Alex Sarr", "5104155": "Bilal Coulibaly",
+    "5211175": "Zaccharie Risacher", "4898371": "Maxime Raynaud", "4433249": "Moussa Diabaté", "5211176": "Tidjane Salaün",
+    "4997526": "Ousmane Dieng", "5081727": "Sidy Cissoko", "5211983": "Pacôme Dadiet", "5289900": "Mohamed Diawara",
+    "5214637": "Noah Penda", "5279130": "Nolan Traoré", "5242496": "Noa Essengue", "5279133": "Joan Beringer",
+    "5099752": "Rayan Rupert"
+  };
+
+  var NEWS_URL = "https://dwh.lequipe.fr/api/edito/rss?path=/Basket/";
+  var CHESS_URL = "https://lichess.org/api/puzzle/daily";
+  var CHESS_ANSWER = 16 * 60;   // la solution s'affiche à partir de 16 h
+
+  // Agenda de la Ville de Paris
+  var OUTINGS_URL = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/que-faire-a-paris-/records?limit=100" +
+    "&select=title,occurrences,address_name,address_zipcode,price_type,qfap_tags&where=";
+  var OUTINGS_KINDS = ["Concert", "Humour", "Théâtre", "Danse", "Spectacle musical"];
+  var OUTINGS_PAGES = 5;        // 100 fiches par requête
+  var OUTINGS_TOMORROW = 21 * 60;
+  var LATITUDE = 48.86;
+  var LONGITUDE = 2.45;
 
   // Œuvres du domaine public, Art Institute of Chicago (CC0) : fichier dans oeuvres/, titre, artiste, date
   var ART_PAGES = 2;            // 2 pages d’une minute
@@ -428,7 +573,8 @@
   var rain = { at: 0, slots: [] };
   var lastRainRequest = 0;
   var films = [];
-  var nextCinemaRequest = 0;
+  var due = {};                 // prochaine demande de chaque source
+  var lastTouch = 0;
   var loading = false;
   var keyRefused = false;
   var error = "";
@@ -453,6 +599,37 @@
   function text(el, value) { if (el.textContent !== value) el.textContent = value; }
   function cls(el, value) { if (el.className !== value) el.className = value; }
   function show(el, visible) { el.classList[visible ? "remove" : "add"]("hidden"); }
+
+  function add(parent, tag, name, value) {
+    var el = document.createElement(tag);
+    if (name) el.className = name;
+    if (value !== undefined) el.textContent = value;
+    parent.appendChild(el);
+    return el;
+  }
+  // Ne reconstruit une liste que si son contenu change
+  function rebuild(box, data, fill) {
+    var id = JSON.stringify(data);
+    if (box.getAttribute("data-id") === id) return;
+    box.setAttribute("data-id", id);
+    box.textContent = "";
+    data.forEach(fill);
+  }
+  function pageOf(list, page, size) { return list.slice(page * size, (page + 1) * size); }
+  function sameDay(d, days) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days); }
+  function isWeekend(d) { return d.getDay() === 0 || d.getDay() === 6; }
+
+  // Vrai si la source est à demander : nouveau jour, données d'une heure, ou échec il y a RETRY
+  var dueDay = {};
+  function isDue(name, day) {
+    var now = Date.now();
+    if (dueDay[name] !== day) { dueDay[name] = day; due[name] = 0; }
+    if (due[name] - now > REFRESH) due[name] = 0;
+    if (now < (due[name] || 0)) return false;
+    due[name] = now + RETRY;
+    return true;
+  }
+  function loaded(name) { due[name] = Date.now() + REFRESH; }
 
   function get(url, key, done) {
     var x = new XMLHttpRequest();
@@ -540,6 +717,7 @@
   }
 
   function onTouch() {
+    lastTouch = Date.now();
     if (!getKey()) { openSettings(""); return; }
     if (keyRefused) { openSettings("Clé refusée"); return; }
     var now = Date.now();
@@ -587,11 +765,10 @@
   /* ---------- Méliès ---------- */
 
   function requestCinema() {
-    nextCinemaRequest = Date.now() + CINEMA_RETRY;
     get(CINEMA_URL, "", function (status, data) {
       if (status !== 200 || !data || !data.films) return;
       films = data.films;
-      nextCinemaRequest = Date.now() + CINEMA_EVERY;
+      loaded("cinema");
       render();
     });
   }
@@ -600,7 +777,7 @@
 
   // Séances d'un jour à partir d'une heure, dans l'ordre ; en semaine, à partir de 18 h
   function showings(d, from) {
-    var weekend = d.getDay() === 0 || d.getDay() === 6;
+    var weekend = isWeekend(d);
     var min = weekend || from > EVENING ? from : EVENING;
     var day = isoDay(d);
     var list = [];
@@ -617,30 +794,18 @@
 
   function cinemaProgramme(date) {
     var today = showings(date, hhmm(date));
-    if (today.list.length) return { title: today.weekend ? "Au Méliès aujourd’hui" : "Ce soir au Méliès", list: today.list };
-    var next = showings(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1), "00:00");
-    return { title: next.weekend ? "Demain au Méliès" : "Demain soir au Méliès", list: next.list };
+    if (today.list.length) return { title: today.weekend ? "Au Méliès aujourd’hui" : "Ce soir au Méliès", list: today.list.slice(0, FILMS_MAX) };
+    var next = showings(sameDay(date, 1), "00:00");
+    return { title: next.weekend ? "Demain au Méliès" : "Demain soir au Méliès", list: next.list.slice(0, FILMS_MAX) };
   }
 
-  var shownFilms = "";
-  function renderCinema(programme, page) {
+  function renderCinema(date, page) {
+    var programme = cinemaProgramme(date);
     text($("cinema-title"), programme.title);
-    var list = programme.list.slice(page * FILMS_PER_PAGE, (page + 1) * FILMS_PER_PAGE);
-    var id = JSON.stringify(list);
-    if (id === shownFilms) return;
-    shownFilms = id;
     var box = $("films");
-    box.textContent = "";
-    function add(parent, tag, name, value) {
-      var el = document.createElement(tag);
-      el.className = name;
-      if (value) el.textContent = value;
-      parent.appendChild(el);
-      return el;
-    }
-    list.forEach(function (f) {
+    rebuild(box, pageOf(programme.list, page, FILMS_PER_PAGE), function (f) {
       var card = add(box, "div", "film");
-      var img = add(card, "img", "");
+      var img = add(card, "img");
       img.alt = "";
       if (/^https:/.test(f.poster || "")) img.src = f.poster;
       add(card, "div", "film-title", f.title);
@@ -651,66 +816,390 @@
   /* ---------- NBA ---------- */
 
   var nba = { day: "", games: [], best: "" };
-  var nextNbaRequest = 0;
+  var french = { day: "", lines: {}, seen: {} };
+  var upcoming = { day: "", games: [] };
 
-  function isNbaTime(d) {
-    var m = dayMinute(d);
-    return m >= NBA_TIME[0] && m < NBA_TIME[1];
-  }
-
-  // Les matchs de la nuit portent la date américaine de la veille
-  function requestNba(date) {
-    var day = isoDay(date);
-    var eve = isoDay(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1));
-    nextNbaRequest = date.getTime() + CINEMA_RETRY;
-    get(NBA_URL + eve.replace(/-/g, ""), "", function (status, data) {
+  function scoreboard(date, done) {
+    get(NBA_URL + isoDay(date).replace(/-/g, ""), "", function (status, data) {
       if (status !== 200 || !data || !data.events) return;
-      var best = null;
-      var games = [];
-      data.events.forEach(function (event) {
-        var match = (event.competitions || [])[0];
-        if (!match || !event.status || !event.status.type || !event.status.type.completed) return;
-        var game = {};
-        match.competitors.forEach(function (c) {
-          game[c.homeAway] = { name: c.team.shortDisplayName, score: Number(c.score) };
-          (c.leaders || []).forEach(function (l) {
-            var top = l.name === "points" && l.leaders && l.leaders[0];
-            if (top && (!best || top.value > best.value)) best = { value: top.value, name: top.athlete.shortName };
-          });
+      done(data.events.map(function (event) {
+        var match = (event.competitions || [])[0] || {};
+        var game = { id: event.id, start: new Date(event.date).getTime(), state: event.status && event.status.type || {} };
+        (match.competitors || []).forEach(function (c) {
+          game[c.homeAway] = { name: c.team.shortDisplayName, score: Number(c.score), leaders: c.leaders || [] };
         });
-        if (game.home && game.away) games.push(game);
-      });
-      nba = { day: day, games: games, best: best ? "Meilleur marqueur : " + best.name + ", " + best.value + " points" : "" };
+        return game;
+      }).filter(function (g) { return g.home && g.away; }));
       render();
     });
   }
 
-  var shownGames = "";
-  function renderNba(page) {
-    text($("nba-best"), nba.best);
-    var list = nba.games.slice(page * GAMES_PER_PAGE, (page + 1) * GAMES_PER_PAGE);
-    var id = JSON.stringify(list);
-    if (id === shownGames) return;
-    shownGames = id;
-    var box = $("games");
-    box.textContent = "";
-    function add(parent, name, value) {
-      var el = document.createElement("div");
-      el.className = name;
-      if (value !== undefined) el.textContent = value;
-      parent.appendChild(el);
-      return el;
-    }
-    list.forEach(function (g) {
-      var awayWon = g.away.score > g.home.score;
-      var row = add(box, "game");
-      add(row, "away" + (awayWon ? " won" : ""), g.away.name);
-      var score = add(row, "score");
-      add(score, "points" + (awayWon ? " won" : ""), g.away.score);
-      add(score, "", "–");
-      add(score, "points" + (awayWon ? "" : " won"), g.home.score);
-      add(row, "home" + (awayWon ? "" : " won"), g.home.name);
+  // Les matchs de la nuit portent la date américaine de la veille
+  function requestNba() {
+    var date = new Date();
+    var day = isoDay(date);
+    scoreboard(sameDay(date, -1), function (games) {
+      var best = null;
+      games = games.filter(function (g) { return g.state.completed; });
+      games.forEach(function (g) {
+        g.away.leaders.concat(g.home.leaders).forEach(function (l) {
+          var top = l.name === "points" && l.leaders && l.leaders[0];
+          if (top && (!best || top.value > best.value)) best = { value: top.value, name: top.athlete.shortName };
+        });
+      });
+      nba = { day: day, games: games, best: best ? "Meilleur marqueur : " + best.name + ", " + best.value + " points" : "" };
+      if (french.day !== day) french = { day: day, lines: {}, seen: {} };
+      requestFrench(day, games.filter(function (g) { return !french.seen[g.id]; }));
     });
+  }
+
+  // Une feuille de match après l'autre, pour ménager la tablette
+  function requestFrench(day, games) {
+    var game = games[0];
+    if (!game || french.day !== day) return;
+    get(NBA_GAME_URL + game.id, "", function (status, data) {
+      var teams = status === 200 && data && data.boxscore && data.boxscore.players;
+      if (teams && french.day === day) {
+        french.seen[game.id] = true;
+        teams.forEach(function (t) {
+          var sheet = (t.statistics || [])[0];
+          if (!sheet) return;
+          var won = (t.team.shortDisplayName === game.home.name) === (game.home.score > game.away.score);
+          sheet.athletes.forEach(function (a) {
+            var name = FRENCH[a.athlete.id];
+            if (!name || !a.stats || !a.stats.length) return;
+            var stat = function (label) { return Number(a.stats[sheet.labels.indexOf(label)]) || 0; };
+            french.lines[a.athlete.id] = {
+              name: name, team: t.team.shortDisplayName + (won ? ", victoire" : ", défaite"),
+              pts: stat("PTS"), reb: stat("REB"), ast: stat("AST")
+            };
+          });
+        });
+        render();
+      }
+      requestFrench(day, games.slice(1));
+    });
+  }
+
+  function requestUpcoming() {
+    var date = new Date();
+    scoreboard(date, function (games) {
+      loaded("upcoming");
+      games.sort(function (a, b) { return a.start - b.start; });
+      upcoming = { day: isoDay(date), games: games };
+    });
+  }
+
+  function nbaGames(date) { return nba.day === isoDay(date) ? nba.games : []; }
+  function frenchLines(date) {
+    if (french.day !== isoDay(date)) return [];
+    return Object.keys(french.lines).map(function (id) { return french.lines[id]; })
+      .sort(function (a, b) { return b.pts - a.pts || b.reb - a.reb || (a.name < b.name ? -1 : 1); });
+  }
+  function upcomingGames(date) {
+    if (upcoming.day !== isoDay(date)) return [];
+    return upcoming.games.filter(function (g) { return g.start > date.getTime() && g.state.state === "pre"; });
+  }
+
+  function renderNba(date, page) {
+    text($("nba-best"), nba.best);
+    var box = $("games");
+    rebuild(box, pageOf(nbaGames(date), page, ROWS_PER_PAGE), function (g) {
+      var awayWon = g.away.score > g.home.score;
+      var row = add(box, "div", "game");
+      add(row, "div", "away" + (awayWon ? " won" : ""), g.away.name);
+      var score = add(row, "div", "score");
+      add(score, "div", "points" + (awayWon ? " won" : ""), g.away.score);
+      add(score, "div", "", "–");
+      add(score, "div", "points" + (awayWon ? "" : " won"), g.home.score);
+      add(row, "div", "home" + (awayWon ? "" : " won"), g.home.name);
+    });
+  }
+
+  function renderFrench(date, page) {
+    var box = $("french-rows");
+    rebuild(box, pageOf(frenchLines(date), page, ROWS_PER_PAGE), function (p) {
+      var row = add(box, "div", "row");
+      var who = add(row, "div", "grow");
+      add(who, "div", "one-line", p.name);
+      add(who, "div", "small one-line", p.team);
+      [["pts", "pts"], ["reb", "reb"], ["ast", "pas"]].forEach(function (s, i) {
+        add(add(row, "div", "stat" + (i ? "" : " main"), p[s[0]]), "span", "", s[1]);
+      });
+    });
+  }
+
+  function renderUpcoming(date, page) {
+    var box = $("upcoming-rows");
+    rebuild(box, pageOf(upcomingGames(date), page, ROWS_PER_PAGE), function (g) {
+      var row = add(box, "div", "row");
+      add(row, "div", "hour", hhmm(new Date(g.start)));
+      add(row, "div", "grow one-line", g.home.name + " – " + g.away.name);
+    });
+  }
+
+  /* ---------- Actu basket ---------- */
+
+  var news = [];
+  var newsAt = 0;
+
+  function decode(html) {
+    var area = document.createElement("textarea");
+    area.innerHTML = html;
+    return area.value.trim();
+  }
+
+  // Le flux n'est pas toujours du XML valide : lecture par motifs
+  function requestNews() {
+    get(NEWS_URL, "", function (status, data, x) {
+      if (status !== 200) return;
+      var items = (x.responseText.match(/<item>[\s\S]*?<\/item>/g) || []).slice(0, 6).map(function (item) {
+        var title = /<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/.exec(item);
+        var photo = /<enclosure[^>]*url="(https:[^"]+)"/.exec(item);
+        // Les images « img-photo-png/- » sont le logo du journal
+        return { title: title ? decode(title[1]) : "", photo: photo && photo[1].indexOf("/img-photo-png/-/") < 0 ? decode(photo[1]) : "" };
+      }).filter(function (n) { return n.title; });
+      if (!items.length) return;
+      loaded("news");
+      // À la une : le titre le plus récent qui a une photo
+      var lead = items.filter(function (n) { return n.photo; })[0] || items[0];
+      news = [lead].concat(items.filter(function (n) { return n !== lead; }).slice(0, 2));
+      newsAt = Date.now();
+      render();
+    });
+  }
+
+  function renderNews() {
+    text($("news-title"), news[0].title);
+    var photo = $("news-photo");
+    if (photo.getAttribute("src") !== news[0].photo) {
+      if (news[0].photo) photo.src = news[0].photo;
+      else photo.removeAttribute("src");
+    }
+    show(photo, !!news[0].photo);
+    var box = $("news-more");
+    rebuild(box, news.slice(1), function (n) { add(add(box, "div", "row"), "div", "clamp", n.title); });
+  }
+  $("news-photo").onerror = function () { news[0].photo = ""; render(); };
+
+  /* ---------- Échecs ---------- */
+
+  var chess = { day: "", puzzle: null };
+  var PIECES = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+  var LETTERS = { k: "R", q: "D", r: "T", b: "F", n: "C", p: "" };
+
+  function requestChess() {
+    var day = isoDay(new Date());
+    get(CHESS_URL, "", function (status, data) {
+      var p = status === 200 && data && data.puzzle;
+      if (!p || !p.fen || !p.solution) return;
+      loaded("chess");
+      chess = { day: day, puzzle: p };
+      render();
+    });
+  }
+
+  function readBoard(fen) {
+    var squares = {};
+    fen.split(" ")[0].split("/").forEach(function (line, y) {
+      var x = 0;
+      line.split("").forEach(function (c) {
+        if (/\d/.test(c)) x += Number(c);
+        else squares["abcdefgh".charAt(x++) + (8 - y)] = c;
+      });
+    });
+    return squares;
+  }
+
+  // Coups en notation française, sans signaler les échecs
+  function solutionText(p) {
+    var squares = readBoard(p.fen);
+    return p.solution.map(function (move) {
+      var from = move.slice(0, 2);
+      var to = move.slice(2, 4);
+      var piece = squares[from] || "p";
+      var kind = piece.toLowerCase();
+      var takes = !!squares[to] || (kind === "p" && from.charAt(0) !== to.charAt(0));
+      if (kind === "k" && Math.abs(from.charCodeAt(0) - to.charCodeAt(0)) === 2) {
+        var right = to.charAt(0) === "g";
+        var rank = from.charAt(1);
+        squares[(right ? "f" : "d") + rank] = squares[(right ? "h" : "a") + rank];
+        delete squares[(right ? "h" : "a") + rank];
+        squares[to] = piece;
+        delete squares[from];
+        return right ? "O-O" : "O-O-O";
+      }
+      if (kind === "p" && takes && !squares[to]) delete squares[to.charAt(0) + from.charAt(1)];
+      var promoted = move.charAt(4);
+      squares[to] = promoted ? (piece === "P" ? promoted.toUpperCase() : promoted) : piece;
+      delete squares[from];
+      return (LETTERS[kind] || (takes ? from.charAt(0) : "")) + (takes ? "x" : "") + to + (promoted ? "=" + LETTERS[promoted] : "");
+    }).join(", ");
+  }
+
+  function renderChess(date) {
+    var p = chess.puzzle;
+    var white = p.fen.split(" ")[1] === "w";
+    var squares = readBoard(p.fen);
+    var order = [];
+    for (var i = 0; i < 64; i++) {
+      var n = white ? i : 63 - i;
+      order.push([(n % 8 + (n >> 3)) % 2, squares["abcdefgh".charAt(n % 8) + (8 - (n >> 3))] || ""]);
+    }
+    var box = $("board");
+    rebuild(box, order, function (q) {
+      var piece = q[1];
+      add(box, "div", (q[0] ? "dark" : "light") + (piece ? (piece < "a" ? " white" : " black") : ""),
+        piece ? PIECES[piece.toLowerCase()] + "\uFE0E" : "");
+    });
+    var mate = /mateIn(\d)/.exec((p.themes || []).join(" "));
+    text($("chess-goal"), mate ? "Mat en " + mate[1] : "Trouvez le meilleur coup");
+    text($("chess-turn"), white ? "Aux blancs de jouer" : "Aux noirs de jouer");
+    text($("chess-solution"), dayMinute(date) >= CHESS_ANSWER ? "Solution : " + solutionText(p) : "Solution à 16 h");
+  }
+
+  /* ---------- Sorties ---------- */
+
+  var outings = { day: "", list: [] };
+
+  // À partir de 21 h, les sorties du lendemain
+  function outingsDate(date) { return dayMinute(date) >= OUTINGS_TOMORROW ? sameDay(date, 1) : date; }
+
+  function requestOutings() {
+    var day = isoDay(outingsDate(new Date()));
+    var where = "date_start<='" + day + "T23:59:59' and date_end>='" + day + "T00:00:00' and (" +
+      OUTINGS_KINDS.map(function (k) { return "qfap_tags like '" + k + "'"; }).join(" or ") + ")";
+    var found = [];
+    var titles = {};
+    (function next(page) {
+      get(OUTINGS_URL + encodeURIComponent(where) + "&offset=" + page * 100, "", function (status, data) {
+        if (status !== 200 || !data || !data.results) return;
+        data.results.forEach(function (r) {
+          var tags = r.qfap_tags || "";
+          if (/Enfants|Atelier|Sport/.test(tags) || !r.address_name || titles[r.title]) return;
+          (r.occurrences || "").split(";").forEach(function (o) {
+            // « 2026-12-28T19:00:00+01:00_2026-12-28T23:00:00+01:00 », à l'heure de Paris
+            var time = o.slice(11, 16);
+            if (o.slice(0, 10) !== day || time < "18:00" || time > "22:30" || titles[r.title]) return;
+            titles[r.title] = true;
+            found.push({
+              time: time, title: r.title.replace(/\s+/g, " ").trim(), kind: OUTINGS_KINDS.filter(function (k) { return tags.indexOf(k) >= 0; })[0] || "",
+              place: r.address_name + arrondissement(r.address_zipcode), free: r.price_type === "gratuit"
+            });
+          });
+        });
+        if ((page + 1) * 100 < data.total_count && page + 1 < OUTINGS_PAGES) { next(page + 1); return; }
+        loaded("outings");
+        outings = { day: day, list: found };
+        render();
+      });
+    })(0);
+  }
+
+  function arrondissement(zip) {
+    var m = /^75[01](\d\d)$/.exec(zip || "");
+    return m ? ", Paris " + (Number(m[1]) === 1 ? "1er" : Number(m[1]) + "e") : "";
+  }
+
+  // Six sorties à venir : les gratuites d'abord, puis un genre après l'autre
+  function outingsList(date) {
+    var target = outingsDate(date);
+    if (outings.day !== isoDay(target)) return [];
+    var from = target === date ? hhmm(date) : "00:00";
+    var left = outings.list.filter(function (o) { return o.time > from; });
+    var picked = left.filter(function (o) { return o.free; }).slice(0, 6);
+    var kinds = {};
+    left.filter(function (o) { return !o.free; }).map(function (o) {
+      kinds[o.kind] = (kinds[o.kind] || 0) + 1;
+      return { o: o, rank: kinds[o.kind] * 10 + OUTINGS_KINDS.indexOf(o.kind) };
+    }).sort(function (a, b) { return a.rank - b.rank; }).forEach(function (x) { if (picked.length < 6) picked.push(x.o); });
+    return picked.sort(function (a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+  }
+
+  function renderOutings(date, page) {
+    text($("outings-title"), outingsDate(date) === date ? "Sortir ce soir" : "Sortir demain soir");
+    var box = $("outings-rows");
+    rebuild(box, pageOf(outingsList(date), page, 3), function (o) {
+      var row = add(box, "div", "row");
+      add(row, "div", "hour", o.time);
+      var what = add(row, "div", "grow");
+      add(what, "div", "clamp", o.title);
+      var line = add(what, "div", "small one-line");
+      if (o.free) add(line, "span", "free", "gratuit");
+      add(line, "span", "", (o.free ? " · " : "") + (o.kind ? o.kind.toLowerCase() + " · " : "") + o.place);
+    });
+  }
+
+  /* ---------- Ciel : calculé sur la tablette, à quelques minutes près ---------- */
+
+  var RAD = Math.PI / 180;
+  function daysJ2000(t) { return t / 86400000 - 10957.5; }
+  function toEquatorial(lon, lat) {
+    var e = 23.4397 * RAD;
+    return {
+      ra: Math.atan2(Math.sin(lon) * Math.cos(e) - Math.tan(lat) * Math.sin(e), Math.cos(lon)),
+      dec: Math.asin(Math.sin(lat) * Math.cos(e) + Math.cos(lat) * Math.sin(e) * Math.sin(lon))
+    };
+  }
+  function sunLongitude(d) {
+    var m = (357.5291 + 0.98560028 * d) * RAD;
+    return m + (1.9148 * Math.sin(m) + 0.02 * Math.sin(2 * m) + 102.9372 + 180) * RAD;
+  }
+  function moonEcliptic(d) {
+    var l = (218.316 + 13.176396 * d) * RAD;
+    var m = (134.963 + 13.064993 * d) * RAD;
+    var f = (93.272 + 13.22935 * d) * RAD;
+    var el = (297.850 + 12.190749 * d) * RAD;
+    var ms = (357.529 + 0.98560028 * d) * RAD;
+    return {
+      lon: l + (6.289 * Math.sin(m) + 1.274 * Math.sin(2 * el - m) + 0.658 * Math.sin(2 * el) - 0.186 * Math.sin(ms)) * RAD,
+      lat: (5.128 * Math.sin(f) + 0.281 * Math.sin(m + f) + 0.278 * Math.sin(m - f)) * RAD
+    };
+  }
+  function altitude(position, d) {
+    var sidereal = (280.16 + 360.9856235 * d + LONGITUDE) * RAD;
+    var phi = LATITUDE * RAD;
+    return Math.asin(Math.sin(phi) * Math.sin(position.dec) + Math.cos(phi) * Math.cos(position.dec) * Math.cos(sidereal - position.ra)) / RAD;
+  }
+  // Hauteur au-dessus du seuil de lever, réfraction et parallaxe comprises
+  function sunHeight(t) { var d = daysJ2000(t); return altitude(toEquatorial(sunLongitude(d), 0), d) + 0.833; }
+  function moonHeight(t) { var d = daysJ2000(t); var m = moonEcliptic(d); return altitude(toEquatorial(m.lon, m.lat), d) - 0.125; }
+
+  // Prochain passage par l'horizon : { t, rising }
+  function nextCrossing(height, from) {
+    var step = 10 * MIN;
+    var before = height(from);
+    for (var t = from + step; t < from + 26 * 60 * MIN; t += step) {
+      var after = height(t);
+      if ((before < 0) !== (after < 0)) return { t: t - step * after / (after - before), rising: after > 0 };
+      before = after;
+    }
+    return null;
+  }
+
+  function renderSky(date) {
+    var now = date.getTime();
+    var d = daysJ2000(now);
+    var angle = ((moonEcliptic(d).lon - sunLongitude(d)) / RAD % 360 + 360) % 360;
+    var lit = (1 - Math.cos(angle * RAD)) / 2;
+    var waxing = angle < 180;
+    var name = angle < 12 || angle > 348 ? "Nouvelle lune" : Math.abs(angle - 180) < 12 ? "Pleine lune" :
+      Math.abs(angle - 90) < 6 ? "Premier quartier" : Math.abs(angle - 270) < 6 ? "Dernier quartier" :
+      waxing ? "Lune croissante" : "Lune décroissante";
+    text($("moon-name"), name);
+    text($("moon-lit"), "éclairée à " + Math.round(lit * 100) + " %");
+    // Bord éclairé, à droite quand la lune croît, puis limite d'ombre en demi-ellipse
+    var side = waxing ? 1 : 0;
+    var path = "M0,-100 A100,100 0 0 " + side + " 0,100 A" + (Math.abs(1 - 2 * lit) * 100).toFixed(1) + ",100 0 0 " +
+      (lit > 0.5 ? side : 1 - side) + " 0,-100";
+    if ($("moon-light").getAttribute("d") !== path) $("moon-light").setAttribute("d", path);
+
+    var moon = nextCrossing(moonHeight, now);
+    text($("moon-event"), moon ? (moon.rising ? "Elle se lève à" : "Elle se couche à") : "");
+    text($("moon-time"), moon ? hhmm(new Date(moon.t)) : "");
+    var sunrise = nextCrossing(sunHeight, sameDay(date, 1).getTime());
+    var sunset = sunrise && nextCrossing(sunHeight, sunrise.t + MIN);
+    text($("sun-times"), sunset ? hhmm(new Date(sunrise.t)) + " – " + hhmm(new Date(sunset.t)) : "");
   }
 
   /* ---------- Œuvre du jour ---------- */
@@ -720,7 +1209,7 @@
   var artRetry = 0;
 
   $("art-img").onload = function () { artReady = true; };
-  $("art-img").onerror = function () { artReady = false; artRetry = Date.now() + CINEMA_RETRY; };
+  $("art-img").onerror = function () { artReady = false; artRetry = Date.now() + RETRY; };
 
   function loadArt(date) {
     var day = isoDay(date);
@@ -792,6 +1281,42 @@
     }
   }
 
+  /* ---------- Rotation des écrans ---------- */
+
+  function pagesFor(count, size) { return Math.ceil(count / size); }
+
+  // Pour chaque écran : le nombre de pages prêtes, l'affichage et la source
+  var SCREENS = {
+    clock: { pages: function () { return 1; } },
+    art: { pages: function () { return artReady ? ART_PAGES : 0; } },
+    cinema: { pages: function (d) { return films.length ? pagesFor(cinemaProgramme(d).list.length, FILMS_PER_PAGE) : 0; }, render: renderCinema, request: requestCinema },
+    nba: { pages: function (d) { return pagesFor(nbaGames(d).length, ROWS_PER_PAGE); }, render: renderNba, request: requestNba },
+    french: { pages: function (d) { return pagesFor(frenchLines(d).length, ROWS_PER_PAGE); }, render: renderFrench },
+    upcoming: { pages: function (d) { return pagesFor(upcomingGames(d).length, ROWS_PER_PAGE); }, render: renderUpcoming, request: requestUpcoming },
+    news: { pages: function (d) { return news.length && d.getTime() - newsAt < 12 * REFRESH ? 1 : 0; }, render: renderNews, request: requestNews },
+    chess: { pages: function (d) { return chess.day === isoDay(d) ? 1 : 0; }, render: renderChess, request: requestChess },
+    outings: { pages: function (d) { return pagesFor(outingsList(d).length, 3); }, render: renderOutings, request: requestOutings },
+    sky: { pages: function () { return 1; }, render: renderSky }
+  };
+  var PANELS = ["art", "cinema", "nba", "french", "upcoming", "news", "chess", "outings", "sky"];
+
+  function playlist(date) {
+    var m = dayMinute(date);
+    var slot = PLAYLIST.filter(function (p) { return m < p.until; })[0];
+    return slot && !isNight(date) ? slot[isWeekend(date) ? "weekend" : "week"] : [];
+  }
+
+  // Écran du moment : une page par minute
+  function currentScreen(date) {
+    var pages = [];
+    function push(name) {
+      for (var i = 0, n = SCREENS[name].pages(date); i < n; i++) pages.push({ name: name, page: i });
+    }
+    playlist(date).forEach(push);
+    if (!pages.length) ["clock", "art"].forEach(push);
+    return pages[Math.floor(date.getTime() / PAGE_TIME) % pages.length];
+  }
+
   function render() {
     var date = new Date();
     var now = date.getTime();
@@ -801,23 +1326,19 @@
     cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
     show($("bus"), withBuses);
 
-    // De 7 h à 7 h 50, s'il y a eu des matchs : l'heure et la NBA seulement
-    var nbaPages = !withBuses && isNbaTime(date) && nba.day === isoDay(date) ? Math.ceil(nba.games.length / GAMES_PER_PAGE) : 0;
-    // Sinon, au repos : l'heure, les séances du Méliès, puis l'œuvre du jour
-    var programme = !withBuses && !night && !nbaPages && films.length ? cinemaProgramme(date) : null;
-    var pages = programme ? Math.ceil(programme.list.length / FILMS_PER_PAGE) : 0;
-    var artPages = !withBuses && !night && !nbaPages && artReady ? ART_PAGES : 0;
-    var page = Math.floor(now / PAGE_TIME) % (1 + nbaPages + pages + artPages);
-    var basket = nbaPages > 0 && page > 0;
-    var cinema = !basket && page > 0 && page <= pages;
-    var art = !basket && page > pages && !error && now >= hold.until;
-    if (cinema) renderCinema(programme, page - 1);
-    show($("cinema"), cinema);
-    if (basket) renderNba(page - 1);
-    show($("nba"), basket);
-    show($("art"), art);
-    show($("idle"), !withBuses && !cinema && !art && !basket);
-    show($("top"), !cinema && !art && !basket);
+    if (error && now - errorAt > 90000) error = "";
+    // Au repos, la pause du quota n'est signalée qu'après un toucher
+    var paused = now < hold.until && (withBuses || now - lastTouch < 90000);
+    var message = paused ? "Quota de requêtes atteint, nouvel essai à " + hhmm(new Date(hold.until)) :
+      (keyRefused ? "Clé PRIM refusée, touchez l’écran" : error);
+    text($("message"), message);
+
+    // Un message ou une recherche ramène à l'heure, où il est lisible
+    var screen = withBuses || night || message || loading ? { name: "clock" } : currentScreen(date);
+    PANELS.forEach(function (name) { show($(name), name === screen.name); });
+    if (SCREENS[screen.name].render) SCREENS[screen.name].render(date, screen.page);
+    show($("idle"), !withBuses && screen.name === "clock");
+    show($("top"), screen.name === "clock");
 
     var clocks = document.querySelectorAll(".clock");
     for (var i = 0; i < clocks.length; i++) text(clocks[i], hhmm(date));
@@ -831,10 +1352,6 @@
     if (withBuses) renderBuses(now);
     else text($("hint"), loading ? "Recherche des bus…" : (night ? "" : "Touchez l’écran pour voir les bus"));
 
-    if (error && now - errorAt > 90000) error = "";
-    var paused = now < hold.until && (withBuses || !night);
-    var refused = keyRefused ? "Clé PRIM refusée, touchez l’écran" : error;
-    text($("message"), paused ? "Quota de requêtes atteint, nouvel essai à " + hhmm(new Date(hold.until)) : refused);
   }
 
   function tick() {
@@ -842,17 +1359,19 @@
     var now = date.getTime();
     // Si l'horloge de la tablette a reculé, les anciens repères ne valent plus
     if (lastRequest > now) lastRequest = 0;
-    if (nextCinemaRequest - now > CINEMA_EVERY) nextCinemaRequest = 0;
-    if (nextNbaRequest - now > CINEMA_EVERY) nextNbaRequest = 0;
     if (hold.until - now > 6 * 60 * MIN) hold = { until: 0, step: 0 };
 
     if (!document.hidden) {
       if (isPeak(date) && now >= hold.until && now - lastRequest >= AUTO_EVERY) requestBuses();
       if (!isNight(date) && now - lastRainRequest >= RAIN_EVERY) requestRain();
-      if (!isNight(date) && now >= nextCinemaRequest) requestCinema();
-      if (isNbaTime(date) && now >= nextNbaRequest) requestNba(date);
+      if (!isPeak(date)) {
+        playlist(date).forEach(function (name) {
+          var day = isoDay(name === "outings" ? outingsDate(date) : date);
+          if (SCREENS[name].request && isDue(name, day)) SCREENS[name].request();
+        });
+      }
       if (!isNight(date)) loadArt(date);
-      if (now - lastUpdateCheck >= CINEMA_EVERY) checkUpdate();
+      if (now - lastUpdateCheck >= REFRESH) checkUpdate();
     }
     render();
   }
