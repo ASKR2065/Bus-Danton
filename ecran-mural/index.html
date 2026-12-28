@@ -179,7 +179,7 @@
   #menu-list { flex: 1 1 auto; display: flex; margin-top: 3vmin; }
   .dish { flex: 1 1 0; min-width: 0; }
   .dish + .dish { border-left: 0.4vmin solid #2a2a2a; margin-left: 5vmin; padding-left: 5vmin; }
-  .dish .kind { font-size: 6vmin; }
+  .dish .kind { font-size: 5.2vmin; }
   .dish-name { font-size: 8vmin; -webkit-line-clamp: 2; margin: 1vmin 0 2vmin; }
   .dish-items { font-size: 5.4vmin; color: #ddd; -webkit-line-clamp: 3; }
   #menu-more { flex: 0 0 auto; display: flex; align-items: center; font-size: 5vmin; color: #a8a8a8; }
@@ -1249,7 +1249,7 @@
   function renderMenu(date) {
     var box = $("menu-list");
     var recipes = menuOf(date);
-    rebuild(box, recipes.map(function (m) { return [m.type + " · " + m.minutes + " min", m.nom, m.resume]; }), function (m, i) {
+    rebuild(box, recipes.map(function (m) { return [m.type + " · " + m.minutes + " min" + (m.proteines ? " · " + m.proteines + " g prot." : ""), m.nom, m.resume]; }), function (m, i) {
       var column = add(box, "div", "dish");
       column.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -1281,7 +1281,7 @@
     cookingStep = Math.max(0, Math.min(steps.length, step));
     cookingAt = Date.now();
     text($("cook-name"), cooking.nom);
-    text($("cook-title"), cookingStep ? "Étape " + cookingStep + " sur " + steps.length : "Ingrédients pour " + cooking.personnes);
+    text($("cook-title"), cookingStep ? "Étape " + cookingStep + " sur " + steps.length : "Ingrédients pour " + cooking.personnes + (cooking.proteines ? " · environ " + cooking.proteines + " g de protéines par portion" : ""));
     text($("cook-text"), cookingStep ? steps[cookingStep - 1] : "");
     var box = $("cook-items");
     show(box, !cookingStep);

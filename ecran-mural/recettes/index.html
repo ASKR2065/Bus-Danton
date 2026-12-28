@@ -50,7 +50,7 @@
       menu.recettes.forEach(function (recipe) {
         var details = add(box, "details");
         var summary = add(details, "summary", recipe.nom);
-        add(summary, "span", recipe.type + ", " + recipe.minutes + " min, pour " + recipe.personnes).className = "meta";
+        add(summary, "span", recipe.type + ", " + recipe.minutes + " min, pour " + recipe.personnes + (recipe.proteines ? ", environ " + recipe.proteines + " g de protéines par portion" : "")).className = "meta";
         add(details, "h3", "Ingrédients");
         var items = add(details, "ul");
         recipe.ingredients.forEach(function (i) { add(items, "li", i); });
