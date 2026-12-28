@@ -159,7 +159,9 @@
   #news-lead { flex: 0 0 auto; display: flex; align-items: center; margin: 3.5vmin 0; }
   #news-photo { flex: 0 0 auto; display: block; width: 60vmin; height: 40vmin; object-fit: cover; border-radius: 1vmin; margin-right: 4vmin; }
   .clamp { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; line-height: 1.12; }
-  #news-title { font-size: 7.4vmin; -webkit-line-clamp: 5; }
+  .kind { color: #ffe600; }
+  #news-kind { font-size: 6vmin; margin-bottom: 1.5vmin; }
+  #news-title { font-size: 7.2vmin; -webkit-line-clamp: 4; }
   #news-more .clamp { font-size: 5.8vmin; -webkit-line-clamp: 2; }
   #news-more .row { padding: 2vmin 0; }
 
@@ -233,7 +235,7 @@
     .hour { width: 27vmin; font-size: 9vmin; }
     #upcoming .row { font-size: 6.5vmin; }
     #outings .row { font-size: 5.4vmin; }
-    #news-title { flex: 0 0 auto; }
+    #news-lead .grow { flex: 0 0 auto; }
     #outings .small { font-size: 4.5vmin; }
     .panel-top { font-size: 7.5vmin; }
     #news-lead, #sky-body, #chess { flex-direction: column; }
@@ -333,8 +335,8 @@
   </div>
 
   <div id="news" class="panel hidden">
-    <div class="panel-top"><div id="news-heading">Actu basket</div><div class="clock">--:--</div></div>
-    <div id="news-lead"><img id="news-photo" alt=""><div id="news-title" class="clamp grow"></div></div>
+    <div class="panel-top"><div id="news-heading">Transferts et blessures</div><div class="clock">--:--</div></div>
+    <div id="news-lead"><img id="news-photo" alt=""><div class="grow"><div id="news-kind" class="kind"></div><div id="news-title" class="clamp"></div></div></div>
     <div id="news-more"></div>
   </div>
 
@@ -396,7 +398,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu : L’Équipe. Échecs : Lichess. Sorties : Ville de Paris. Œuvres : Art Institute of Chicago.</div>
+  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu : Parlons Basket et L’Équipe. Échecs : Lichess. Sorties : Ville de Paris. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -465,7 +467,20 @@
     "5099752": "Rayan Rupert"
   };
 
-  var NEWS_URL = "https://dwh.lequipe.fr/api/edito/rss?path=/Basket/";
+  // Transferts, rumeurs et blessures. Parlons Basket les classe dans ses rubriques ;
+  // dans le flux de L'Équipe, ils sont repérés par les mots du titre.
+  var INJURIES = 212043576;
+  var RUMOURS = 212043786;
+  var FREE_AGENTS = 212033357;
+  var NEWS_URL = "https://www.parlons-basket.com/wp-json/wp/v2/posts?per_page=12&categories=" +
+    [INJURIES, RUMOURS, FREE_AGENTS].join(",") +
+    "&_embed=wp:featuredmedia&_fields=title,date_gmt,categories,_links.wp:featuredmedia,_embedded";
+  var NEWS_RSS = "https://dwh.lequipe.fr/api/edito/rss?path=/Basket/";
+  var INJURY_WORDS = /bless|entorse|forfait|indisponib|opéré|opération|rupture|ligament|infirmerie|malade|absent\b/i;
+  var MARKET_WORDS = /transfert|trade|échang|rumeur|rejoint|s['’]engage|prolonge|agent libre|contrat|signe (avec|à|au|aux|chez|pour|un contrat)/i;
+  var NOT_NEWS = /résumé|vidéo|stats marquantes|meilleures actions|à quelle heure|s['’]impose|vainqueur|victoire/i;
+  var NEWS_DAYS = 4;
+  var NEWS_PER_PAGE = 3;
   var CHESS_URL = "https://lichess.org/api/puzzle/daily";
   var CHESS_ANSWER = 16 * 60;   // la solution s'affiche à partir de 16 h
 
@@ -940,8 +955,7 @@
 
   /* ---------- Actu basket ---------- */
 
-  var news = [];
-  var newsAt = 0;
+  var news = { site: [], rss: [] };
 
   function decode(html) {
     var area = document.createElement("textarea");
@@ -949,38 +963,83 @@
     return area.value.trim();
   }
 
-  // Le flux n'est pas toujours du XML valide : lecture par motifs
   function requestNews() {
-    get(NEWS_URL, "", function (status, data, x) {
-      if (status !== 200) return;
-      var items = (x.responseText.match(/<item>[\s\S]*?<\/item>/g) || []).slice(0, 6).map(function (item) {
-        var title = /<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/.exec(item);
-        var photo = /<enclosure[^>]*url="(https:[^"]+)"/.exec(item);
-        // Les images « img-photo-png/- » sont le logo du journal
-        return { title: title ? decode(title[1]) : "", photo: photo && photo[1].indexOf("/img-photo-png/-/") < 0 ? decode(photo[1]) : "" };
-      }).filter(function (n) { return n.title; });
-      if (!items.length) return;
+    get(NEWS_URL, "", function (status, data) {
+      if (status !== 200 || !data || !data.map) return;
+      news.site = data.map(function (post) {
+        var media = ((post._embedded || {})["wp:featuredmedia"] || [])[0] || {};
+        var sizes = (media.media_details || {}).sizes || {};
+        return {
+          t: new Date(post.date_gmt + "Z").getTime(),
+          kind: post.categories.indexOf(INJURIES) >= 0 ? "Blessure" : "Marché",
+          title: decode(post.title.rendered).replace(/^NBA\s*[–-]\s*/, ""),
+          photo: (sizes.medium_large || sizes.large || {}).source_url || ""
+        };
+      });
       loaded("news");
-      // À la une : le titre le plus récent qui a une photo
-      var lead = items.filter(function (n) { return n.photo; })[0] || items[0];
-      news = [lead].concat(items.filter(function (n) { return n !== lead; }).slice(0, 2));
-      newsAt = Date.now();
+      render();
+    });
+
+    // Ce flux n'est pas toujours du XML valide : lecture par motifs
+    get(NEWS_RSS, "", function (status, data, x) {
+      if (status !== 200) return;
+      news.rss = (x.responseText.match(/<item>[\s\S]*?<\/item>/g) || []).map(function (item) {
+        var title = /<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/.exec(item);
+        var date = /<pubDate>([^<]+)</.exec(item);
+        var photo = /<enclosure[^>]*url="(https:[^"]+)"/.exec(item);
+        title = title ? decode(title[1]) : "";
+        return {
+          t: date ? new Date(date[1]).getTime() : 0,
+          kind: NOT_NEWS.test(title) ? "" : (INJURY_WORDS.test(title) ? "Blessure" : (MARKET_WORDS.test(title) ? "Marché" : "")),
+          title: title,
+          // Les images « img-photo-png/- » sont le logo du journal
+          photo: photo && photo[1].indexOf("/img-photo-png/-/") < 0 ? decode(photo[1]) : ""
+        };
+      }).filter(function (n) { return n.kind && n.t; });
+      loaded("news");
       render();
     });
   }
 
-  function renderNews() {
-    text($("news-title"), news[0].title);
+  // Les six plus récentes, une seule par joueur et par sujet
+  function newsList(date) {
+    var seen = {};
+    return news.site.concat(news.rss).filter(function (n) {
+      return date.getTime() - n.t < NEWS_DAYS * 24 * 60 * MIN;
+    }).sort(function (a, b) { return b.t - a.t; }).filter(function (n) {
+      var names = n.title.match(/[A-ZÀ-Ý][^\s,:]*[a-zà-ÿ]+ [A-ZÀ-Ý][^\s,:?!]+/g) || [];
+      var known = names.some(function (name) { return seen[n.kind + name]; });
+      names.forEach(function (name) { seen[n.kind + name] = true; });
+      return !known;
+    }).slice(0, 2 * NEWS_PER_PAGE);
+  }
+
+  function renderNews(date, page) {
+    var list = pageOf(newsList(date), page, NEWS_PER_PAGE);
+    // En grand : la plus récente de la page qui a une photo
+    var lead = list.filter(function (n) { return n.photo; })[0] || list[0];
+    text($("news-kind"), lead.kind);
+    text($("news-title"), lead.title);
     var photo = $("news-photo");
-    if (photo.getAttribute("src") !== news[0].photo) {
-      if (news[0].photo) photo.src = news[0].photo;
+    if (photo.getAttribute("src") !== lead.photo) {
+      if (lead.photo) photo.src = lead.photo;
       else photo.removeAttribute("src");
     }
-    show(photo, !!news[0].photo);
+    show(photo, !!lead.photo);
     var box = $("news-more");
-    rebuild(box, news.slice(1), function (n) { add(add(box, "div", "row"), "div", "clamp", n.title); });
+    rebuild(box, list.filter(function (n) { return n !== lead; }), function (n) {
+      var row = add(box, "div", "row");
+      var line = add(row, "div", "clamp");
+      add(line, "span", "kind", n.kind + " ");
+      add(line, "span", "", n.title);
+    });
   }
-  $("news-photo").onerror = function () { news[0].photo = ""; render(); };
+  $("news-photo").onerror = function () {
+    var src = this.getAttribute("src");
+    if (!src) return;
+    news.site.concat(news.rss).forEach(function (n) { if (n.photo === src) n.photo = ""; });
+    render();
+  };
 
   /* ---------- Échecs ---------- */
 
@@ -1293,7 +1352,7 @@
     nba: { pages: function (d) { return pagesFor(nbaGames(d).length, ROWS_PER_PAGE); }, render: renderNba, request: requestNba },
     french: { pages: function (d) { return pagesFor(frenchLines(d).length, ROWS_PER_PAGE); }, render: renderFrench },
     upcoming: { pages: function (d) { return pagesFor(upcomingGames(d).length, ROWS_PER_PAGE); }, render: renderUpcoming, request: requestUpcoming },
-    news: { pages: function (d) { return news.length && d.getTime() - newsAt < 12 * REFRESH ? 1 : 0; }, render: renderNews, request: requestNews },
+    news: { pages: function (d) { return pagesFor(newsList(d).length, NEWS_PER_PAGE); }, render: renderNews, request: requestNews },
     chess: { pages: function (d) { return chess.day === isoDay(d) ? 1 : 0; }, render: renderChess, request: requestChess },
     outings: { pages: function (d) { return pagesFor(outingsList(d).length, 3); }, render: renderOutings, request: requestOutings },
     sky: { pages: function () { return 1; }, render: renderSky }
