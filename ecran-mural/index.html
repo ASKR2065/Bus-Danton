@@ -323,6 +323,7 @@
   #settings-error { color: #ff8a70; margin-top: 3vmin; }
   #actions { margin-top: 6vmin; }
   #actions button { margin: 0 1.5vmin; }
+  #version { color: #fff; }
   #credit { margin-top: 6vmin; font-size: 3.5vmin; font-weight: 400; color: #a8a8a8; }
 </style>
 </head>
@@ -473,7 +474,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit">Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu : Parlons Basket, L’Équipe et @shamsbot (Bluesky). Échecs : Lichess. Ce jour-là : Wikipédia, CC BY-SA 4.0. Sorties : Ville de Paris. Œuvres : Art Institute of Chicago.</div>
+  <div id="credit"><span id="version"></span> Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu : Parlons Basket, L’Équipe et @shamsbot (Bluesky). Échecs : Lichess. Ce jour-là : Wikipédia, CC BY-SA 4.0. Sorties : Ville de Paris. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -527,6 +528,7 @@
   // Programme publié par la page Programme-Melies, sur le même domaine
   var CINEMA_URL = "https://askr2065.github.io/Programme-Melies/programme.json";
   var REFRESH = 60 * MIN;
+  var UPDATE_EVERY = 10 * MIN;  // recherche d’une nouvelle version de la page
   var RETRY = 10 * MIN;
   var EVENING = "18:00";        // en semaine, seules les séances du soir
   var FILMS_PER_PAGE = 4;
@@ -686,6 +688,7 @@
   var shown = null;             // dernier écran de la rotation affiché
   var before = null;            // celui que les bus ont remplacé
   var pinned = null;            // celui ramené par un second toucher, un tour de plus
+  var asking = false;           // un toucher attend les horaires
   var showUntil = 0;            // fin de l’affichage des bus demandé au toucher
   var loading = false;
   var keyRefused = false;
@@ -745,11 +748,12 @@
   }
   function loaded(name) { due[name] = Date.now() + REFRESH; }
 
-  function get(url, key, done) {
+  function get(url, key, done, revalidate) {
     var x = new XMLHttpRequest();
     x.open("GET", url);
     x.timeout = 15000;
     if (key) x.setRequestHeader("apikey", key);
+    if (revalidate) x.setRequestHeader("Cache-Control", "no-cache");
     x.onload = function () {
       var data = null;
       try { data = JSON.parse(x.responseText); } catch (e) {}
@@ -789,7 +793,7 @@
 
   function fail(message) { error = message; errorAt = Date.now(); }
 
-  function requestBuses(touched) {
+  function requestBuses() {
     var key = getKey();
     if (!key || loading || keyRefused) return;
     var now = Date.now();
@@ -800,12 +804,14 @@
     store("mural_usage", usage);
 
     get(BUS_URL, key, function (status, data, x) {
+      var asked = asking;
       loading = false;
+      asking = false;
       var list = status === 200 ? parseBuses(data) : null;
       if (list) {
         buses = { at: Date.now(), list: list };
         store("mural_buses", buses);
-        if (touched) showUntil = Date.now() + TOUCH_SHOW;
+        if (asked) showUntil = Date.now() + TOUCH_SHOW;
         hold = { until: 0, step: 0 };
         store("mural_hold", hold);
         error = "";
@@ -837,18 +843,24 @@
     // Un double appui ne compte qu'une fois
     if (lastTouch >= previousTouch && lastTouch - previousTouch < DOUBLE_TAP) return;
     if (!isPeak(new Date())) {
-      if (busesAsked(lastTouch)) {
+      if (asking || busesAsked(lastTouch)) {
+        asking = false;
         showUntil = 0;
         if (before) pinned = { screen: before, until: lastTouch + (before.name === "art" ? ART_PAGES : 1) * PAGE_TIME };
         render();
         return;
       }
-      if (!loading) before = shown;
+      before = shown;
       pinned = null;
     }
     if (!getKey()) { openSettings(""); return; }
     if (keyRefused) { openSettings("Clé refusée"); return; }
     var now = Date.now();
+    if (loading) {
+      asking = true;
+      render();
+      return;
+    }
     if (now < hold.until || now - lastRequest < TOUCH_EVERY) {
       // Horaires tout juste reçus : les montrer sans nouvelle requête
       if (isFresh(now)) showUntil = now + TOUCH_SHOW;
@@ -858,7 +870,8 @@
     if (countRequest(now).n >= TOUCH_MAX_TOTAL) {
       fail("Limite du jour atteinte au toucher");
     } else {
-      requestBuses(true);
+      asking = true;
+      requestBuses();
     }
     render();
   }
@@ -1653,14 +1666,24 @@
   /* ---------- Mise à jour : recharge la page quand une nouvelle version est en ligne ---------- */
 
   var pageSource = "";
+  var ownScript = document.scripts[document.scripts.length - 1].textContent;
   var lastUpdateCheck = 0;
+  // La page lue en cache peut être ancienne : son propre script est comparé à celui du site
   function checkUpdate() {
     lastUpdateCheck = Date.now();
     get(location.href.split("#")[0], "", function (status, data, x) {
-      if (status !== 200 || x.responseText.indexOf("ART_PAGES") < 0) return;
-      if (!pageSource) pageSource = x.responseText;
-      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !pinned && !cooking && !eveningAt && Date.now() >= showUntil) location.reload();
-    });
+      var source = x.responseText;
+      if (status !== 200 || source.indexOf("ART_PAGES") < 0) return;
+      var outdated = source.indexOf(ownScript) < 0 || (pageSource && pageSource !== source);
+      if (!pageSource) pageSource = source;
+      if (!outdated) return;
+      var now = Date.now();
+      var busy = $("settings").className !== "hidden" || pinned || cooking || eveningAt || asking || now < showUntil;
+      var since = now - load("mural_reloaded", 0);
+      if (busy || (since >= 0 && since < UPDATE_EVERY)) return;
+      store("mural_reloaded", now);
+      location.reload();
+    }, true);
   }
 
   /* ---------- Affichage ---------- */
@@ -1768,7 +1791,7 @@
     text($("message"), message);
 
     // Un message ou une recherche ramène à l'heure, où il est lisible
-    var screen = withBuses || night || message || loading ? { name: "clock" } : (shown = currentScreen(date));
+    var screen = withBuses || night || message || asking ? { name: "clock" } : (shown = currentScreen(date));
     PANELS.forEach(function (name) { show($(name), name === screen.name); });
     if (SCREENS[screen.name].render) SCREENS[screen.name].render(date, screen.page);
     show($("idle"), !withBuses && screen.name === "clock");
@@ -1789,7 +1812,7 @@
     cls($("rain"), r.wet ? "wet" : "");
 
     if (withBuses) renderBuses(now);
-    else text($("hint"), loading ? "Recherche des bus…" : (night ? "" : "Touchez l’écran pour voir les bus"));
+    else text($("hint"), asking ? "Recherche des bus…" : (night ? "" : "Touchez l’écran pour voir les bus"));
 
   }
 
@@ -1811,7 +1834,7 @@
         });
       }
       if (!isNight(date)) loadArt(date);
-      if (now - lastUpdateCheck >= REFRESH) checkUpdate();
+      if (now - lastUpdateCheck >= UPDATE_EVERY) checkUpdate();
     }
     render();
   }
@@ -1828,6 +1851,7 @@
   function openSettings(message) {
     draftWalk = walk;
     renderWalk();
+    text($("version"), "Version du " + document.lastModified.replace(/^(\d+)\/(\d+)\/(\d+) (\d+:\d+).*/, "$2/$1/$3 à $4") + ".");
     text($("settings-error"), message);
     $("key").value = "";
     $("key").placeholder = getKey() ? "Déjà enregistrée" : "Coller la clé ici";
@@ -1850,7 +1874,7 @@
     $("key").value = "";
     $("key").blur();
     show($("settings"), false);
-    if (key) requestBuses(true);
+    if (key) { asking = true; requestBuses(); }
     render();
   }
 
