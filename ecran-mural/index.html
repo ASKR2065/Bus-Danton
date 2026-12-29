@@ -513,6 +513,7 @@
   var TOUCH_EVERY = 20000;
   var TOUCH_MAX_TOTAL = 500;
   var FRESH = 3 * MIN;          // au-delà, les horaires ne valent plus
+  var DOUBLE_TAP = 700;
   var TOUCH_SHOW = 2 * MIN;     // durée d’affichage des bus après un toucher
   var BACKOFF = [5, 15, 30, 60];
 
@@ -682,6 +683,9 @@
   var films = [];
   var due = {};                 // prochaine demande de chaque source
   var lastTouch = 0;
+  var shown = null;             // dernier écran de la rotation affiché
+  var before = null;            // celui que les bus ont remplacé
+  var pinned = null;            // celui ramené par un second toucher, un tour de plus
   var showUntil = 0;            // fin de l’affichage des bus demandé au toucher
   var loading = false;
   var keyRefused = false;
@@ -701,6 +705,8 @@
     var m = dayMinute(d);
     return m >= NIGHT_START || m < NIGHT_END;
   }
+  // Vrai si les bus sont affichés à la suite d'un toucher
+  function busesAsked(now) { return now < showUntil && isFresh(now); }
   function isFresh(now) { return buses.at > 0 && now >= buses.at && now - buses.at < FRESH; }
 
   // N'écrit dans la page que si la valeur change
@@ -826,7 +832,20 @@
   }
 
   function onTouch() {
+    var previousTouch = lastTouch;
     lastTouch = Date.now();
+    // Un double appui ne compte qu'une fois
+    if (lastTouch >= previousTouch && lastTouch - previousTouch < DOUBLE_TAP) return;
+    if (!isPeak(new Date())) {
+      if (busesAsked(lastTouch)) {
+        showUntil = 0;
+        if (before) pinned = { screen: before, until: lastTouch + (before.name === "art" ? ART_PAGES : 1) * PAGE_TIME };
+        render();
+        return;
+      }
+      if (!loading) before = shown;
+      pinned = null;
+    }
     if (!getKey()) { openSettings(""); return; }
     if (keyRefused) { openSettings("Clé refusée"); return; }
     var now = Date.now();
@@ -1640,7 +1659,7 @@
     get(location.href.split("#")[0], "", function (status, data, x) {
       if (status !== 200 || x.responseText.indexOf("ART_PAGES") < 0) return;
       if (!pageSource) pageSource = x.responseText;
-      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !cooking && !eveningAt && Date.now() >= showUntil) location.reload();
+      else if (pageSource !== x.responseText && $("settings").className === "hidden" && !pinned && !cooking && !eveningAt && Date.now() >= showUntil) location.reload();
     });
   }
 
@@ -1717,6 +1736,13 @@
   // Écran du moment : une page par minute
   function currentScreen(date) {
     var pages = [];
+    if (pinned) {
+      var left = pinned.until - date.getTime();
+      var screen = pinned.screen;
+      if (left > 0 && left <= ART_PAGES * PAGE_TIME && playlist(date).indexOf(screen.name) >= 0 &&
+        screen.page < SCREENS[screen.name].pages(date)) return screen;
+      pinned = null;
+    }
     function push(name) {
       for (var i = 0, n = SCREENS[name].pages(date); i < n; i++) pages.push({ name: name, page: i });
     }
@@ -1728,7 +1754,7 @@
   function render() {
     var date = new Date();
     var now = date.getTime();
-    var withBuses = isPeak(date) || (now < showUntil && isFresh(now));
+    var withBuses = isPeak(date) || busesAsked(now);
     var night = isNight(date) && !withBuses;
 
     cls(document.body, withBuses ? "" : (night ? "is-idle is-night" : "is-idle"));
@@ -1742,7 +1768,7 @@
     text($("message"), message);
 
     // Un message ou une recherche ramène à l'heure, où il est lisible
-    var screen = withBuses || night || message || loading ? { name: "clock" } : currentScreen(date);
+    var screen = withBuses || night || message || loading ? { name: "clock" } : (shown = currentScreen(date));
     PANELS.forEach(function (name) { show($(name), name === screen.name); });
     if (SCREENS[screen.name].render) SCREENS[screen.name].render(date, screen.page);
     show($("idle"), !withBuses && screen.name === "clock");
