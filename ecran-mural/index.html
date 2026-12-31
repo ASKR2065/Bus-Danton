@@ -182,7 +182,7 @@
   #menu-more { flex: 0 0 auto; display: flex; align-items: center; font-size: 5vmin; color: #a8a8a8; }
   #menu-more svg { flex: 0 0 auto; width: 22vmin; height: 22vmin; background: #fff; border-radius: 1vmin; margin-right: 4vmin; }
 
-  /* À la une, New York et Liban, unes des journaux */
+  /* À la une, New York et Liban, unes des journaux, vu d'ailleurs, dessin, semaine */
   #headlines-title { flex: 1 1 auto; }
   #headlines .bus-button { width: 24vmin; height: 10vmin; margin-right: 5vmin; border: 0; border-radius: 1.5vmin; background: #2a2a2a; color: #fff; font: inherit; font-size: 5.4vmin; }
   #headlines-lead { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; margin: 2.5vmin 0 3vmin; }
@@ -201,11 +201,29 @@
   #world-columns .row { padding: 2vmin 0; }
   #world-columns .clamp { font-size: 5.8vmin; -webkit-line-clamp: 5; }
 
-  #frontpages { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 3vmin; }
-  #frontpages img { flex: 0 0 auto; display: block; height: 78vmin; border-radius: 0.8vmin; margin-right: 3vmin; }
-  #frontpages-side { flex: 1 1 auto; align-self: stretch; padding: 8vmin 0; display: flex; flex-direction: column; justify-content: space-between; }
-  #frontpages-title { font-size: 6.6vmin; line-height: 1.15; }
-  #frontpages .clock { font-size: 10.4vmin; }
+  #frontpages-row { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: space-between; margin-top: 2vmin; }
+  #frontpages-row.few { justify-content: space-around; }
+  #frontpages-row img { flex: 0 1 auto; display: block; max-width: 48vmin; max-height: 80vmin; border-radius: 0.8vmin; }
+  #frontpages-row.few img { max-width: 70vmin; }
+  #frontpages .panel-top { font-size: 7vmin; }
+  #frontpages .clock { font-size: 9vmin; line-height: 1; }
+
+  #abroad-list .row, #week-list .row { display: block; }
+  #abroad-list { margin-top: 2vmin; }
+  #abroad-list .row { padding: 2.2vmin 0; }
+  #abroad-list .kind { font-size: 4.8vmin; margin-bottom: 0.8vmin; }
+  #abroad-list .clamp { font-size: 6.2vmin; -webkit-line-clamp: 2; }
+  #week-list { margin-top: 2vmin; }
+  #week-list .row { padding: 1.6vmin 0; }
+  #week-list .clamp { font-size: 5.2vmin; -webkit-line-clamp: 2; }
+  #week-list .kind { margin-right: 1.6vmin; }
+
+  #cartoon { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 3vmin; }
+  #cartoon-image { flex: 0 1 auto; display: block; min-width: 0; max-width: 118vmin; max-height: 94vmin; border-radius: 0.8vmin; margin-right: 4vmin; }
+  #cartoon-side { flex: 1 1 0; min-width: 0; align-self: stretch; padding: 3vmin 0; display: flex; flex-direction: column; justify-content: space-between; }
+  #cartoon-title { font-size: 5.4vmin; line-height: 1.12; }
+  #cartoon-side .small { font-size: 4.2vmin; margin-top: 2vmin; }
+  #cartoon .clock { font-size: 10.4vmin; line-height: 1; }
 
   .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; flex-direction: column; padding: 5vmin; background: #000; line-height: 1.15; }
   .overlay .panel-top { font-size: 7vmin; }
@@ -225,24 +243,6 @@
   .showing span { color: #a8a8a8; }
   .showing .clamp { flex: 1 1 0; font-size: 4.8vmin; -webkit-line-clamp: 2; }
   .buttons .off { visibility: hidden; }
-
-  /* Un sujet, journal par journal */
-  #story-list { flex: 1 1 auto; min-height: 0; margin-top: 1.5vmin; display: flex; flex-direction: column; }
-  .paper { flex: 1 1 0; max-height: 14vmin; min-height: 0; display: flex; align-items: center; border-top: 0.4vmin solid #2a2a2a; }
-  .paper .kind { flex: 0 0 28vmin; font-size: 5vmin; line-height: 1; }
-  .paper .clamp { flex: 1 1 0; min-width: 0; font-size: 4.4vmin; -webkit-line-clamp: 2; }
-  .paper svg { flex: 0 0 auto; width: 5.5vmin; height: 5.5vmin; margin-left: 3vmin; fill: #a8a8a8; }
-  #story-code { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; }
-  #story-code svg { flex: 0 0 auto; width: 56vmin; height: 56vmin; margin-right: 6vmin; background: #fff; border-radius: 1vmin; }
-  #story-paper { font-size: 6vmin; }
-  #story-headline { font-size: 6.6vmin; -webkit-line-clamp: 5; margin: 2vmin 0 4vmin; }
-  #story .buttons { margin-top: 1.5vmin; }
-  #story .buttons button { height: 11vmin; font-size: 5vmin; white-space: nowrap; }
-  #story .buttons button + button { margin-left: 2.4vmin; }
-  .radio:before { content: ""; display: inline-block; margin-right: 1.8vmin; border: solid transparent; border-width: 1.9vmin 0 1.9vmin 3.2vmin; border-left-color: #ffe600; vertical-align: -0.4vmin; }
-  .radio.on:before { width: 3.4vmin; height: 3.4vmin; border: 0; background: #ffe600; }
-  /* Tant que la radio joue, de quoi l'arrêter depuis n'importe quel écran */
-  #radio-stop { position: fixed; bottom: 3vmin; left: 50%; width: 50vmin; height: 11vmin; margin-left: -25vmin; z-index: 4; border: 0; border-radius: 1.5vmin; background: #2a2a2a; color: #fff; font: inherit; font-size: 5vmin; white-space: nowrap; }
 
   #chess { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; padding: 4vmin; }
   #board { flex: 0 0 auto; width: 92vmin; height: 92vmin; }
@@ -320,17 +320,15 @@
     #upcoming .row { font-size: 6.5vmin; }
     #news-lead .grow { flex: 0 0 auto; }
     .panel-top { font-size: 7.5vmin; }
-    #news-lead, #sky-body, #chess, #menu-list, #headlines-lead, #world-columns, #frontpages, #story-code { flex-direction: column; }
+    #news-lead, #sky-body, #chess, #menu-list, #headlines-lead, #world-columns, #cartoon { flex-direction: column; }
     #headlines-lead .grow { flex: 0 0 auto; }
     #headlines-photo { width: 84vmin; height: 52vmin; margin: 0 0 3vmin; }
     #headlines .bus-button { width: 18vmin; margin-right: 3vmin; }
     #world-columns > div { flex: 0 0 auto; }
     #world-columns > div + div { border-left: 0; margin: 4vmin 0 0; padding: 0; }
-    #frontpages img { height: 70vmin; margin: 0 0 3vmin; }
-    #frontpages-side { padding: 0; text-align: center; }
-    #story-code svg { margin: 0 0 4vmin; }
-    #story .buttons { flex-wrap: wrap; }
-    #story .buttons button { flex: 0 0 45%; margin: 0 0 2vmin 2vmin; }
+    #frontpages-row { flex-wrap: wrap; }
+    #frontpages-row img, #frontpages-row.few img { max-width: 44vmin; max-height: 66vmin; margin: 0 0 3vmin; }
+    #cartoon-image { max-width: 94vmin; margin: 0 0 3vmin; }
     .dish { flex: 0 0 auto; }
     .dish + .dish { border-left: 0; margin: 5vmin 0 0; padding: 0; }
     #news-photo { width: 84vmin; height: 52vmin; margin: 0 0 3vmin; }
@@ -444,9 +442,21 @@
     <div class="panel-top"><div id="world-title"></div><div class="clock">--:--</div></div>
     <div id="world-columns"></div>
   </div>
-  <div id="frontpages" class="hidden">
-    <img id="front-0" alt=""><img id="front-1" alt="">
-    <div id="frontpages-side"><div id="frontpages-title"></div><div class="clock">--:--</div></div>
+  <div id="frontpages" class="panel hidden">
+    <div class="panel-top"><div id="frontpages-title"></div><div class="clock">--:--</div></div>
+    <div id="frontpages-row"><img id="front-0" alt=""><img id="front-1" alt=""><img id="front-2" alt=""></div>
+  </div>
+  <div id="abroad" class="panel hidden">
+    <div class="panel-top"><div>Vu d’ailleurs</div><div class="clock">--:--</div></div>
+    <div id="abroad-list"></div>
+  </div>
+  <div id="cartoon" class="hidden">
+    <img id="cartoon-image" alt="">
+    <div id="cartoon-side"><div><div id="cartoon-title"></div><div id="cartoon-credit" class="small"></div></div><div class="clock">--:--</div></div>
+  </div>
+  <div id="week" class="panel hidden">
+    <div class="panel-top"><div>La semaine en 5 titres</div><div class="clock">--:--</div></div>
+    <div id="week-list"></div>
   </div>
 
   <div id="sky" class="panel hidden">
@@ -517,15 +527,6 @@
   <div class="buttons"><button id="evening-back" type="button">Retour</button></div>
 </div>
 
-<div id="story" class="overlay hidden">
-  <div class="panel-top"><div id="story-title" class="one-line"></div><div class="clock">--:--</div></div>
-  <div id="story-list"></div>
-  <div id="story-code"><svg id="story-qr" shape-rendering="crispEdges"><path/></svg><div class="grow"><div id="story-paper" class="kind"></div><div id="story-headline" class="clamp"></div><div class="small">Visez ce code avec votre téléphone pour lire l’article.</div></div></div>
-  <div class="buttons"><button id="story-back" type="button">Retour</button><button id="story-more" type="button"></button><button id="radio-inter" class="radio" type="button">France Inter</button><button id="radio-info" class="radio" type="button">franceinfo</button></div>
-</div>
-
-<button id="radio-stop" class="radio on hidden" type="button"></button>
-
 <div id="settings" class="hidden">
   <h1>Réglages</h1>
   <div id="settings-error"></div>
@@ -539,7 +540,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit"><span id="version"></span> Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu basket : Parlons Basket, L’Équipe et @shamsbot (Bluesky). Titres et unes : comptes Bluesky des journaux et des radios, The New York Times. Radio : Radio France. Échecs : Lichess. Ce jour-là : Wikipédia, CC BY-SA 4.0. Œuvres : Art Institute of Chicago.</div>
+  <div id="credit"><span id="version"></span> Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu basket : Parlons Basket, L’Équipe et @shamsbot (Bluesky). Titres et unes : comptes Bluesky, sites et kiosques des journaux, The New York Times, Kiosko.net. Vu d’ailleurs : Courrier international. Dessins : © Chappatte. Échecs : Lichess. Ce jour-là : Wikipédia, CC BY-SA 4.0. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -557,16 +558,16 @@
   // Écrans affichés hors des bus et de la nuit, selon l'heure de fin de la plage.
   // Un écran sans données est sauté ; s'il n'en reste aucun, l'heure s'affiche.
   var PLAYLIST = [
-    { until: 7 * 60 + 50, week: ["clock", "headlines", "nba", "french", "world", "headlines", "shams", "news", "frontpages"],
-      weekend: ["clock", "headlines", "nba", "french", "world", "headlines", "shams", "news", "frontpages"] },
-    { until: 14 * 60, week: ["clock", "headlines", "menu", "art", "world", "history", "cinema", "frontpages"],
-      weekend: ["clock", "headlines", "menu", "art", "world", "history", "cinema", "frontpages"] },
+    { until: 7 * 60 + 50, week: ["clock", "headlines", "frontpages", "nba", "french", "world", "headlines", "abroad", "shams", "news"],
+      weekend: ["clock", "headlines", "frontpages", "nba", "french", "world", "headlines", "week", "abroad", "shams", "news"] },
+    { until: 14 * 60, week: ["clock", "headlines", "frontpages", "menu", "art", "world", "history", "abroad", "cinema", "cartoon"],
+      weekend: ["clock", "headlines", "frontpages", "week", "menu", "art", "world", "history", "abroad", "cinema", "cartoon"] },
     { until: 17 * 60, week: ["clock", "art", "chess", "cinema"], weekend: ["clock", "art", "chess", "cinema"] },
-    { until: 20 * 60, week: ["clock", "headlines", "menu", "cinema", "world", "art"], weekend: [] },
-    { until: 21 * 60, week: ["clock", "headlines", "cinema", "world", "sky", "upcoming"],
-      weekend: ["clock", "headlines", "cinema", "world", "sky", "upcoming"] },
-    { until: 23 * 60, week: ["clock", "headlines", "cinema", "world", "sky", "upcoming", "frontpages"],
-      weekend: ["clock", "headlines", "cinema", "world", "sky", "upcoming", "frontpages"] }
+    { until: 20 * 60, week: ["clock", "headlines", "menu", "cinema", "world", "art", "abroad", "cartoon"], weekend: [] },
+    { until: 21 * 60, week: ["clock", "headlines", "cinema", "world", "sky", "abroad", "upcoming", "cartoon"],
+      weekend: ["clock", "headlines", "cinema", "week", "world", "sky", "abroad", "upcoming", "cartoon"] },
+    { until: 23 * 60, week: ["clock", "headlines", "frontpages", "cinema", "world", "sky", "abroad", "upcoming", "cartoon"],
+      weekend: ["clock", "headlines", "frontpages", "cinema", "week", "world", "sky", "abroad", "upcoming", "cartoon"] }
   ];
 
   // Danton, quai 7767 vers Paris : une seule requête par relevé
@@ -664,14 +665,23 @@
   var MORNING_END = 14 * 60;    // avant : édition du matin, depuis la veille 18 h ; après : du soir, depuis 7 h
   var STORIES = 3;
   var STORY_MIN = 2;            // rédactions au moins pour faire un sujet
-  var STORY_PER_PAGE = 6;
   var NYT_URL = "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml";
   var LEBANON = /\b(liban|libanais|libanaise|libanaises|beyrouth|hezbollah|finul)\b/i;
   var LEBANON_HOURS = 48;
-  var RADIOS = {
-    "radio-inter": ["France Inter", "https://icecast.radiofrance.fr/franceinter-midfi.mp3"],
-    "radio-info": ["franceinfo", "https://icecast.radiofrance.fr/franceinfo-midfi.mp3"]
-  };
+  // Les unes, dans l'ordre d'affichage. L'Humanité et Libération les publient sur Bluesky ;
+  // « unes.json » donne l'adresse de celles que la tablette ne peut pas trouver seule (unes/collecte.py).
+  var FRONTS = ["humanite.fr", "liberation.fr", "lemonde", "lefigaro", "lesechos", "lacroix", "leparisien", "lequipe", "lorientlejour", "nytimes"];
+  var FRONTS_PER_PAGE = 3;
+  var FRONTS_URL = "https://raw.githubusercontent.com/ASKR2065/Bus-Danton/unes/unes.json";
+  var LEMONDE_URL = "https://lmo-lmo-production-api.twipecloud.net/Data/DataService.svc/getcontentpackagelist/TWPLMOLMO/0/5";
+  var LEMONDE_IMAGE = "https://lmo-lmo-webreader-production.twipemobile.com/data/";
+  var ABROAD = "courrierinter.bsky.social";   // titres déjà en français, tirés de la presse étrangère
+  var ABROAD_HOURS = 36;
+  var ABROAD_ROWS = 3;
+  var ABROAD_SKIP = /horoscope|informations de la nuit|modern love|articles à lire/i;
+  var CARTOON_URL = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?filter=posts_with_media&limit=50&actor=chappatte.bsky.social";
+  var CARTOON_DAYS = 8;         // au-delà, l'écran du dessin est sauté
+  var WEEK_ROWS = 5;
   // « Ce jour-là » : la sélection de Wikipédia en français pour la date
   var HISTORY_URL = "https://fr.wikipedia.org/api/rest_v1/feed/onthisday/selected/";
   var HISTORY_MAX = 3;
@@ -1346,7 +1356,7 @@
   /* ---------- Titres de presse ---------- */
 
   var feeds = {};               // derniers messages lus, par compte
-  var edition = { id: "", total: 0, stories: [] };
+  var edition = { id: "", stories: [] };
   var nyt = [];
 
   function paperOf(id) { return PRESS.filter(function (p) { return p.id === id; })[0]; }
@@ -1443,6 +1453,14 @@
     return t.split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2 && !COMMON[w] && !/^20\d\d$/.test(w); })
       .map(stem).filter(function (w) { return w.length > 1; });
   }
+  // Noms propres : une majuscule ailleurs qu'en tête de phrase
+  function properNames(title) {
+    var names = {};
+    (title.match(/[^\s«“"(:.!?]\s+[A-ZÀ-Ý][\wÀ-ÿ’'-]+/g) || []).forEach(function (m) {
+      wordsOf(m.slice(1)).forEach(function (w) { names[w] = 1; });
+    });
+    return names;
+  }
   function likeness(a, b, skip) { var sum = 0; for (var w in a) if (b[w] && !(skip && skip[w])) sum += a[w] * b[w]; return sum; }
   function unit(v) {
     var n = 0, w;
@@ -1455,11 +1473,7 @@
   function findStories(posts) {
     var df = {}, inside = {}, capital = {}, idf = {}, index = {}, pairs = [];
     var items = posts.map(function (p, i) {
-      var it = { i: i, post: p, title: wordsOf(p.title), more: wordsOf(p.more), names: {}, v: {} };
-      // Noms propres : une majuscule ailleurs qu'en tête de phrase
-      (p.title.match(/[^\s«“"(:.!?]\s+[A-ZÀ-Ý][\wÀ-ÿ’'-]+/g) || []).forEach(function (m) {
-        wordsOf(m.slice(1)).forEach(function (w) { it.names[w] = 1; });
-      });
+      var it = { i: i, post: p, title: wordsOf(p.title), more: wordsOf(p.more), names: properNames(p.title), v: {} };
       it.title.forEach(function (w, k) {
         if (k) inside[w] = (inside[w] || 0) + 1;
         if (k && it.names[w]) capital[w] = (capital[w] || 0) + 1;
@@ -1521,7 +1535,7 @@
       });
       if (!known && chosen.length < STORIES) chosen.push(g);
     });
-    return chosen.map(function (g) { return storyOf(g, items); }).sort(function (a, b) { return b.papers.length - a.papers.length; });
+    return chosen.map(function (g) { return storyOf(g, items); }).sort(function (a, b) { return b.size - a.size; });
   }
 
   // Une rédaction compte si l'un de ses titres ressemble nettement au sujet, ou en contient le nom propre
@@ -1553,30 +1567,28 @@
     return {
       title: tidy(ranked[0].post.title),
       photo: photo ? photo.post.photo : "",
-      papers: PRESS.filter(function (p) { return best[p.id]; }).map(function (p) {
-        return { name: p.name, title: tidy(best[p.id].post.title), url: best[p.id].post.url };
-      })
+      from: paperOf(ranked[0].post.c).name,
+      size: Object.keys(best).length,
+      words: g.names.concat(g.top)
     };
   }
 
   function composeEdition(date) {
     var now = editionOf(date);
-    var posts = [], total = 0;
+    var posts = [];
     PRESS.forEach(function (p) {
       if (!feeds[p.id]) return;
-      total++;
       posts = posts.concat(feeds[p.id].filter(function (m) { return m.t >= now.from && !m.front && m.title.length > 15; }));
     });
-    edition = { id: now.id, total: total, stories: posts.length ? findStories(posts) : [] };
-    preload(frontPages(date));
+    edition = { id: now.id, stories: posts.length ? findStories(posts) : [] };
+    if (edition.stories.length) keepWeek();
+    preloadFronts();
   }
-
-  function countText(story) { return story.papers.length + " rédactions"; }
 
   function renderHeadlines(date) {
     var lead = edition.stories[0];
     text($("headlines-title"), editionOf(date).morning ? "À la une ce matin" : "À la une ce soir");
-    text($("headlines-count"), countText(lead) + " sur " + edition.total);
+    text($("headlines-count"), lead.from);
     text($("headlines-text"), lead.title);
     var photo = $("headlines-photo");
     if (photo.getAttribute("src") !== lead.photo) {
@@ -1585,9 +1597,8 @@
     }
     show(photo, !!lead.photo);
     var box = $("headlines-more");
-    rebuild(box, edition.stories.slice(1).map(function (s) { return [countText(s), s.title]; }), function (s, i) {
+    rebuild(box, edition.stories.slice(1).map(function (s) { return [s.from, s.title]; }), function (s) {
       var row = add(box, "div", "row");
-      row.addEventListener("click", function (e) { touchStory(e, i + 1); });
       var line = add(row, "div", "clamp");
       add(line, "span", "kind", s[0]);
       add(line, "span", "", s[1]);
@@ -1635,256 +1646,173 @@
     });
   }
 
-  // Les unes sont publiées la veille au soir : celles du jour le matin, celles du lendemain le soir
-  var fronts = {};              // images déjà chargées
-  function frontPages(date) {
-    var from = new Date(date.getFullYear(), date.getMonth(), date.getDate() - (editionOf(date).morning ? 1 : 0), 17).getTime();
-    return PRESS.filter(function (p) { return p.front && feeds[p.id]; }).map(function (p) {
-      var found = feeds[p.id].filter(function (m) { return m.front && m.t >= from; });
-      // Le quotidien passe avant le magazine
-      var daily = found.filter(function (m) { return !/magazine/i.test(m.title); });
-      return (daily[0] || found[0] || { front: "" }).front;
-    }).filter(function (src) { return src && fronts[src] !== false; });
+  /* Les unes : celles du jour le matin, celles du lendemain le soir. Seules les images chargées sont montrées. */
+
+  var frontLists = { lemonde: [], others: {} };
+  var frontReady = {};          // adresse : vrai si chargée, faux si absente
+
+  function frontDay(date) { return sameDay(date, editionOf(date).morning ? 0 : 1); }
+
+  function frontOf(id, day) {
+    var iso = isoDay(day);
+    if (id === "nytimes") return "https://static01.nyt.com/images/" + iso.replace(/-/g, "/") + "/nytfrontpage/scan.jpg";
+    if (id === "lemonde") {
+      // Le numéro daté du dimanche vaut aussi pour le lundi
+      var issue = frontLists.lemonde.filter(function (o) { return o.day === iso || (day.getDay() === 1 && o.day === isoDay(sameDay(day, -1))); })[0];
+      return issue ? issue.src : "";
+    }
+    if (!paperOf(id)) return https((frontLists.others[id] || {})[iso]);
+    // Sur Bluesky, la une paraît la veille à partir de 17 h ; le quotidien passe avant le magazine
+    var from = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1, 17).getTime();
+    var found = (feeds[id] || []).filter(function (m) { return m.front && m.t >= from && m.t < from + 24 * 60 * MIN; });
+    var daily = found.filter(function (m) { return !/magazine/i.test(m.title); });
+    return (daily[0] || found[0] || { front: "" }).front;
   }
-  function preload(list) {
-    list.forEach(function (src) {
+  function frontAddresses(date) {
+    return FRONTS.map(function (id) { return frontOf(id, frontDay(date)); }).filter(function (src) { return src; });
+  }
+  function frontPages(date) { return frontAddresses(date).filter(function (src) { return frontReady[src]; }); }
+
+  function preloadFronts() {
+    frontAddresses(new Date()).forEach(function (src) {
+      if (frontReady[src] !== undefined) return;
+      frontReady[src] = false;
       var img = new Image();
-      img.onerror = function () { fronts[src] = false; };
+      img.onload = function () {
+        frontReady[src] = true;
+        if (frontPages(new Date()).length === FRONTS.length) loaded("frontpages");
+        render();
+      };
       img.src = src;
     });
   }
-  function renderFrontPages(date) {
-    var list = frontPages(date);
-    text($("frontpages-title"), (list.length > 1 ? "Les unes" : "La une") + (editionOf(date).morning ? " du jour" : " de demain"));
-    [0, 1].forEach(function (i) {
-      var img = $("front-" + i);
-      if (list[i] && img.getAttribute("src") !== list[i]) img.src = list[i];
-      show(img, !!list[i]);
-    });
-  }
-
-  /* Un sujet en grand : le titre de chaque journal, puis un QR code vers l'article */
-
-  var story = null;
-  var storyPage = 0;
-  var storyPost = null;
-  var storyAt = 0;
-
-  function touchStory(e, i) {
-    e.stopPropagation();
-    if (longPressed) { longPressed = false; return; }
-    if (!edition.stories[i]) return;
-    story = edition.stories[i];
-    storyPage = 0;
-    storyAt = Date.now();
-    showStory(null);
-    show($("story"), true);
-  }
-  function closeStory() {
-    story = null;
-    show($("story"), false);
-  }
-  function showStory(post) {
-    var pages = pagesFor(story.papers.length, STORY_PER_PAGE);
-    var list = pageOf(story.papers, storyPage % pages, STORY_PER_PAGE);
-    var others = story.papers.length - list.length;
-    storyPost = post;
-    text($("story-title"), post ? "Lire l’article" : "Le même sujet dans " + countText(story));
-    show($("story-list"), !post);
-    show($("story-code"), !!post);
-    text($("story-more"), others + (others > 1 ? " autres titres" : " autre titre"));
-    cls($("story-more"), others && !post ? "" : "off");
-    if (post) {
-      text($("story-paper"), post.name);
-      text($("story-headline"), post.title);
-      drawCode($("story-qr"), post.url);
-      return;
-    }
-    var box = $("story-list");
-    rebuild(box, list, function (p) {
-      var row = add(box, "div", "paper");
-      add(row, "div", "kind", p.name);
-      add(row, "div", "clamp", p.title);
-      if (!p.url) return;
-      var svg = document.createElementNS(SVG, "svg");
-      var path = document.createElementNS(SVG, "path");
-      svg.setAttribute("viewBox", "0 0 7 7");
-      path.setAttribute("fill-rule", "evenodd");
-      path.setAttribute("d", "M0 0h3v3H0zM1 1v1h1V1zM4 0h3v3H4zM5 1v1h1V1zM0 4h3v3H0zM1 5v1h1V5zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z");
-      svg.appendChild(path);
-      row.appendChild(svg);
-      row.addEventListener("click", function () { showStory(p); });
-    });
-  }
-
-  /* Radio en direct : elle continue après « Retour », jusqu'au bouton d'arrêt ou à la nuit */
-
-  var radio = null;
-
-  function playRadio(id) {
-    stopRadio();
-    var audio = new Audio(RADIOS[id][1]);
-    radio = { id: id, audio: audio };
-    audio.onerror = function () {
-      if (!radio || radio.audio !== audio) return;
-      stopRadio();
-      text($(id), "Indisponible");
-    };
-    audio.onended = audio.onerror;
-    var started = audio.play();
-    if (started && started["catch"]) started["catch"](audio.onerror);
-    showRadio();
-  }
-  function stopRadio() {
-    if (radio) {
-      radio.audio.onerror = radio.audio.onended = null;
-      radio.audio.pause();
-      radio.audio.removeAttribute("src");
-      radio.audio.load();
-    }
-    radio = null;
-    showRadio();
-  }
-  function showRadio() {
-    Object.keys(RADIOS).forEach(function (id) {
-      text($(id), RADIOS[id][0]);
-      cls($(id), radio && radio.id === id ? "radio on" : "radio");
-    });
-    if (radio) text($("radio-stop"), "Arrêter " + RADIOS[radio.id][0]);
-    show($("radio-stop"), !!radio);
-  }
-
-  /* QR code (norme ISO 18004) : octets, correction L, masque 0, versions 1 à 20 */
-
-  var CODE_CHECK = [7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28];
-  var CODE_BLOCKS = [1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8];
-
-  function times(x, y) {        // produit dans GF(256)
-    var z = 0;
-    for (var i = 7; i >= 0; i--) z = (z << 1) ^ ((z >>> 7) * 0x11d) ^ (((y >>> i) & 1) * x);
-    return z;
-  }
-
-  function codeWords(value) {
-    var bytes = unescape(encodeURIComponent(value)).split("").map(function (c) { return c.charCodeAt(0); });
-    var version = 0, total, room;
-    do {
-      version++;
-      if (version > CODE_CHECK.length) return null;
-      var bits = (16 * version + 128) * version + 64;
-      if (version > 1) {
-        var marks = Math.floor(version / 7) + 2;
-        bits -= (25 * marks - 10) * marks - 55 + (version > 6 ? 36 : 0);
-      }
-      total = bits >> 3;
-      room = total - CODE_CHECK[version - 1] * CODE_BLOCKS[version - 1];
-    } while (bytes.length + (version < 10 ? 2 : 3) > room);
-
-    var stream = "";
-    function put(n, size) { for (var i = size - 1; i >= 0; i--) stream += (n >>> i) & 1; }
-    put(4, 4);
-    put(bytes.length, version < 10 ? 8 : 16);
-    bytes.forEach(function (b) { put(b, 8); });
-    put(0, Math.min(4, room * 8 - stream.length));
-    while (stream.length % 8) stream += "0";
-    var data = stream.match(/.{8}/g).map(function (b) { return parseInt(b, 2); });
-    for (var pad = 0xec; data.length < room; pad ^= 0xfd) data.push(pad);
-
-    var check = CODE_CHECK[version - 1], count = CODE_BLOCKS[version - 1];
-    var divisor = [], root = 1, i, j;
-    for (i = 0; i < check - 1; i++) divisor.push(0);
-    divisor.push(1);
-    for (i = 0; i < check; i++) {
-      for (j = 0; j < check; j++) {
-        divisor[j] = times(divisor[j], root);
-        if (j + 1 < check) divisor[j] ^= divisor[j + 1];
-      }
-      root = times(root, 2);
-    }
-    var blocks = [], at = 0;
-    for (i = 0; i < count; i++) {
-      var size = Math.floor(total / count) - check + (i < count - total % count ? 0 : 1);
-      var block = data.slice(at, at += size);
-      var rest = divisor.map(function () { return 0; });
-      block.forEach(function (b) {
-        var factor = b ^ rest.shift();
-        rest.push(0);
-        divisor.forEach(function (d, k) { rest[k] ^= times(d, factor); });
-      });
-      blocks.push([block, rest]);
-    }
-    var words = [];
-    [0, 1].forEach(function (part) {
-      for (var k = 0; k <= Math.floor(total / count); k++) {
-        blocks.forEach(function (b) { if (k < b[part].length) words.push(b[part][k]); });
-      }
-    });
-    return { version: version, words: words };
-  }
-
-  function drawCode(svg, value) {
-    var code = codeWords(value);
-    show(svg, !!code);
-    if (!code) return;
-    var version = code.version, size = 17 + 4 * version, grid = [], fixed = [], i, x, y;
-    for (y = 0; y < size; y++) { grid.push([]); fixed.push([]); }
-    function set(x, y, dark) {
-      if (x < 0 || y < 0 || x >= size || y >= size) return;
-      grid[y][x] = !!dark;
-      fixed[y][x] = true;
-    }
-    for (i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
-    function square(cx, cy, reach, light) {
-      for (var dy = -reach; dy <= reach; dy++) for (var dx = -reach; dx <= reach; dx++) {
-        set(cx + dx, cy + dy, light.indexOf(Math.max(Math.abs(dx), Math.abs(dy))) < 0);
-      }
-    }
-    square(3, 3, 4, [2, 4]);
-    square(size - 4, 3, 4, [2, 4]);
-    square(3, size - 4, 4, [2, 4]);
-    if (version > 1) {
-      var marks = Math.floor(version / 7) + 2, places = [6];
-      var step = Math.ceil((size - 13) / (marks * 2 - 2)) * 2;
-      for (i = size - 7; places.length < marks; i -= step) places.splice(1, 0, i);
-      places.forEach(function (px, a) {
-        places.forEach(function (py, b) {
-          if ((!a && !b) || (!a && b === marks - 1) || (a === marks - 1 && !b)) return;
-          square(px, py, 2, [1]);
+  // Demandées toutes les dix minutes tant qu'il en manque : certaines n'arrivent que vers 7 h 30
+  function requestFronts() {
+    Object.keys(frontReady).forEach(function (src) { if (!frontReady[src]) delete frontReady[src]; });
+    get(LEMONDE_URL, "", function (status, data) {
+      if (status === 200 && data && data.length) {
+        frontLists.lemonde = data.filter(function (o) { return o.ContentPackageId && o.ThumbnailId; }).map(function (o) {
+          return { day: String(o.PublicationDate).slice(0, 10), src: LEMONDE_IMAGE + Number(o.ContentPackageId) + "/covers/Preview-MEDIUM-" + Number(o.ThumbnailId) + ".jpg" };
         });
+      }
+      get(FRONTS_URL, "", function (status, data) {
+        if (status === 200 && data) frontLists.others = data;
+        preloadFronts();
       });
-    }
-    var rest = 8;               // correction L, masque 0
-    for (i = 0; i < 10; i++) rest = (rest << 1) ^ ((rest >>> 9) * 0x537);
-    var format = ((8 << 10) | rest) ^ 0x5412;
-    function bit(n, i) { return (n >>> i) & 1; }
-    for (i = 0; i < 15; i++) {
-      if (i < 8) { set(8, i < 6 ? i : i + 1, bit(format, i)); set(size - 1 - i, 8, bit(format, i)); }
-      else { set(i === 8 ? 7 : 14 - i, 8, bit(format, i)); set(8, size - 15 + i, bit(format, i)); }
-    }
-    set(8, size - 8, true);
-    if (version > 6) {
-      rest = version;
-      for (i = 0; i < 12; i++) rest = (rest << 1) ^ ((rest >>> 11) * 0x1f25);
-      for (i = 0; i < 18; i++) {
-        set(size - 11 + i % 3, Math.floor(i / 3), bit((version << 12) | rest, i));
-        set(Math.floor(i / 3), size - 11 + i % 3, bit((version << 12) | rest, i));
-      }
-    }
-    var n = 0;
-    for (var right = size - 1; right >= 1; right -= 2) {
-      if (right === 6) right = 5;
-      for (i = 0; i < size; i++) for (var j = 0; j < 2; j++) {
-        x = right - j;
-        y = (right + 1) & 2 ? i : size - 1 - i;
-        if (fixed[y][x]) continue;
-        grid[y][x] = !!(n < code.words.length * 8 && bit(code.words[n >> 3], 7 - (n & 7))) !== ((x + y) % 2 === 0);
-        n++;
-      }
-    }
-    var d = "";
-    grid.forEach(function (row, y) { row.forEach(function (dark, x) { if (dark) d += "M" + (x + 3) + " " + (y + 3) + "h1v1h-1z"; }); });
-    svg.setAttribute("viewBox", "0 0 " + (size + 6) + " " + (size + 6));
-    svg.firstChild.setAttribute("d", d);
+    });
+  }
+
+  // 10 unes : 3, 3, 2 et 2, plutôt qu'une dernière page à une seule
+  function frontGroup(list, page) {
+    var pages = pagesFor(list.length, FRONTS_PER_PAGE);
+    var size = Math.floor(list.length / pages), larger = list.length % pages;
+    var start = page * size + Math.min(page, larger);
+    return list.slice(start, start + size + (page < larger ? 1 : 0));
+  }
+  function renderFrontPages(date, page) {
+    var list = frontPages(date);
+    var group = frontGroup(list, page);
+    text($("frontpages-title"), (list.length > 1 ? "Les unes" : "La une") + (editionOf(date).morning ? " du jour" : " de demain"));
+    cls($("frontpages-row"), group.length < 3 ? "few" : "");
+    [0, 1, 2].forEach(function (i) {
+      var img = $("front-" + i);
+      if (group[i] && img.getAttribute("src") !== group[i]) img.src = group[i];
+      show(img, !!group[i]);
+    });
+  }
+
+  /* Vu d'ailleurs : le sujet du moment dans la presse étrangère, d'après Courrier international */
+
+  // Le journal étranger cité par la présentation de l'article, entre guillemets
+  function sourceOf(t) {
+    var found = /(?:journal|quotidien|hebdomadaire|mensuel|magazine|site|média|chroniqueur|chroniqueuse|éditorialiste|journaliste|revue|chaîne|titre|agence)(?: [^“”.]{0,60})? “([A-ZÀ-Ý0-9][^”]{2,34})”/.exec(t) ||
+      /(?:selon|dans|pour|du|de|d’après|par|écrit|estime|rapporte|explique|souligne|analyse|constate|observe|raconte|note|résume|s’inquiète)(?: le| la| l’| les)? ?“([A-ZÀ-Ý][^”]{2,34})”/i.exec(t);
+    return found && /^[A-ZÀ-Ý0-9]/.test(found[1]) && found[1].split(" ").length < 5 ? found[1] : "";
+  }
+  function abroadList(date) {
+    var seen = {};
+    var posts = (feeds[ABROAD] || []).filter(function (p) {
+      if (!p.card || seen[p.title] || date.getTime() - p.t > ABROAD_HOURS * 60 * MIN || ABROAD_SKIP.test(p.title)) return false;
+      return seen[p.title] = true;
+    }).map(function (p) { return { title: p.title, from: sourceOf(p.more), names: properNames(p.title) }; });
+    // Le nom propre le plus présent dans les titres fait le sujet
+    var count = {};
+    posts.forEach(function (p) { Object.keys(p.names).forEach(function (w) { if (!WEAK[w] && !BODIES[w]) count[w] = (count[w] || 0) + 1; }); });
+    var top = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; })[0];
+    var same = posts.filter(function (p) { return count[top] >= ABROAD_ROWS && wordsOf(p.title).indexOf(top) >= 0; });
+    var list = same.length >= ABROAD_ROWS ? same : posts.filter(function (p) { return p.from; });
+    // D'abord les articles dont le journal d'origine est cité, un par journal
+    var used = {};
+    var named = list.filter(function (p) { if (!p.from || used[p.from]) return false; return used[p.from] = true; });
+    return named.concat(list.filter(function (p) { return !p.from; })).slice(0, ABROAD_ROWS);
+  }
+  function renderAbroad(date) {
+    var box = $("abroad-list");
+    rebuild(box, abroadList(date).map(function (p) { return [p.from, tidy(p.title)]; }), function (p) {
+      var row = add(box, "div", "row");
+      add(row, "div", "kind", p[0] ? p[0] + ", dans Courrier international" : "Courrier international");
+      add(row, "div", "clamp", p[1]);
+    });
+  }
+
+  /* Dessin de presse : le dernier que Chappatte publie lui-même en français, entier et signé */
+
+  var cartoon = { t: 0, src: "", title: "", credit: "" };
+  function requestCartoon() {
+    get(CARTOON_URL, "", function (status, data) {
+      if (status !== 200 || !data || !data.feed) return;
+      loaded("cartoon");
+      var last = data.feed.filter(function (item) { return !item.reason; }).map(function (item) {
+        var images = (item.post.embed || {}).images || [];
+        var parts = /^([\s\S]+?)\s*[–-]\s*(© ?Chappatte) dans ([^👉]+)/.exec(item.post.record.text || "");
+        if (images.length !== 1 || !parts) return null;
+        return {
+          t: new Date(item.post.record.createdAt).getTime(), src: https(images[0].fullsize),
+          title: parts[1].replace(/^.*Bluesky\s*:\s*/, ""),
+          credit: parts[2] + ", " + parts[3].replace(/@letemps\.ch/, "Le Temps").replace(/\s+,/g, ",").replace(/[\s,-]+$/, "")
+        };
+      }).filter(function (c) { return c && c.src; })[0];
+      if (!last || last.src === cartoon.src) return;
+      var img = new Image();
+      img.onload = function () { cartoon = last; render(); };
+      img.src = last.src;
+    });
+  }
+  function renderCartoon() {
+    var img = $("cartoon-image");
+    if (img.getAttribute("src") !== cartoon.src) img.src = cartoon.src;
+    text($("cartoon-title"), tidy(cartoon.title));
+    text($("cartoon-credit"), cartoon.credit);
+  }
+
+  /* La semaine en 5 titres : la tablette retient les sujets de chaque édition, et les classe le dimanche */
+
+  function keepWeek() {
+    var oldest = Date.now() - 7 * 24 * 60 * MIN;
+    var kept = load("mural_week", []).filter(function (o) { return o.e !== edition.id && o.t > oldest; });
+    edition.stories.forEach(function (s) { kept.push({ e: edition.id, t: Date.now(), n: s.size, title: s.title, w: s.words }); });
+    store("mural_week", kept);
+  }
+  function weekList(date) {
+    if (date.getDay() !== 0) return [];
+    var monday = sameDay(date, -6).getTime();
+    var themes = [];
+    load("mural_week", []).filter(function (o) { return o.t >= monday; }).sort(function (a, b) { return b.n - a.n; }).forEach(function (o) {
+      var known = themes.filter(function (h) {
+        return o.w[0] === h.w[0] || o.w.filter(function (w, i) { return o.w.indexOf(w) === i && h.w.indexOf(w) >= 0; }).length > 1;
+      })[0];
+      if (known) known.sum += o.n;
+      else themes.push({ w: o.w, sum: o.n, t: o.t, title: o.title });
+    });
+    return themes.sort(function (a, b) { return b.sum - a.sum; }).slice(0, WEEK_ROWS).sort(function (a, b) { return a.t - b.t; });
+  }
+  function renderWeek(date) {
+    var box = $("week-list");
+    rebuild(box, weekList(date).map(function (h) { return [DAYS[new Date(h.t).getDay()], h.title]; }), function (h) {
+      var line = add(add(box, "div", "row"), "div", "clamp");
+      add(line, "span", "kind", h[0].charAt(0).toUpperCase() + h[0].slice(1));
+      add(line, "span", "", h[1]);
+    });
   }
 
   /* ---------- Ce jour-là ---------- */
@@ -2247,7 +2175,7 @@
       if (!pageSource) pageSource = source;
       if (!outdated) return;
       var now = Date.now();
-      var busy = $("settings").className !== "hidden" || pinned || cooking || eveningAt || story || radio || asking || now < showUntil;
+      var busy = $("settings").className !== "hidden" || pinned || cooking || eveningAt || asking || now < showUntil;
       var since = now - load("mural_reloaded", 0);
       if (busy || (since >= 0 && since < UPDATE_EVERY)) return;
       store("mural_reloaded", now);
@@ -2315,11 +2243,14 @@
     menu: { pages: function (d) { return menuOf(d).length ? 1 : 0; }, render: renderMenu, request: requestMenus },
     headlines: { pages: function (d) { return edition.id === editionOf(d).id && edition.stories.length ? 1 : 0; }, render: renderHeadlines, request: requestPress },
     world: { pages: function () { return nyt.length > 1 ? 1 : 0; }, render: renderWorld, request: requestNyt },
-    frontpages: { pages: function (d) { return frontPages(d).length ? 1 : 0; }, render: renderFrontPages },
+    frontpages: { pages: function (d) { return pagesFor(frontPages(d).length, FRONTS_PER_PAGE); }, render: renderFrontPages, request: requestFronts },
+    abroad: { pages: function (d) { return abroadList(d).length > 1 ? 1 : 0; }, render: renderAbroad },
+    cartoon: { pages: function (d) { return cartoon.src && d.getTime() - cartoon.t < CARTOON_DAYS * 24 * 60 * MIN ? 1 : 0; }, render: renderCartoon, request: requestCartoon },
+    week: { pages: function (d) { return weekList(d).length > 2 ? 1 : 0; }, render: renderWeek },
     chess: { pages: function (d) { return chess.day === isoDay(d) ? 1 : 0; }, render: renderChess, request: requestChess },
     sky: { pages: function () { return 1; }, render: renderSky }
   };
-  var PANELS = ["art", "cinema", "nba", "french", "upcoming", "shams", "news", "history", "menu", "headlines", "world", "frontpages", "chess", "sky"];
+  var PANELS = ["art", "cinema", "nba", "french", "upcoming", "shams", "news", "history", "menu", "headlines", "world", "frontpages", "abroad", "cartoon", "week", "chess", "sky"];
 
   function playlist(date) {
     var m = dayMinute(date);
@@ -2370,8 +2301,6 @@
 
     if (eveningAt && now - eveningAt > EVENING_OPEN) closeEvening();
     if (eveningAt) renderEvening(date);
-    if (story && now - storyAt > EVENING_OPEN) closeStory();
-    if (radio && isNight(date)) stopRadio();
     // Une recette oubliée se referme seule
     if (cooking && now - cookingAt > COOKING_MAX) closeRecipe();
 
@@ -2477,14 +2406,6 @@
   });
   $("evening-back").addEventListener("click", closeEvening);
   $("evening").addEventListener("click", function () { if (eveningAt) eveningAt = Date.now(); });
-  $("headlines-lead").addEventListener("click", function (e) { touchStory(e, 0); });
-  $("story").addEventListener("click", function () { if (story) storyAt = Date.now(); });
-  $("story-back").addEventListener("click", function () { if (storyPost) showStory(null); else closeStory(); });
-  $("story-more").addEventListener("click", function () { storyPage++; showStory(null); });
-  Object.keys(RADIOS).forEach(function (id) {
-    $(id).addEventListener("click", function () { if (radio && radio.id === id) stopRadio(); else playRadio(id); });
-  });
-  $("radio-stop").addEventListener("click", stopRadio);
   $("cook-back").addEventListener("click", closeRecipe);
   $("cook-previous").addEventListener("click", function () { showStep(cookingStep - 1); });
   $("cook-next").addEventListener("click", function () { showStep(cookingStep + 1); });

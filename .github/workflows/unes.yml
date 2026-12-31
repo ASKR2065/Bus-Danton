@@ -4,11 +4,9 @@ name: Unes des journaux
 
 on:
   schedule:               # heures UTC : Paris est à +1 l'hiver, +2 l'été
-    - cron: "7 5 * * *"
-    - cron: "37 5 * * *"
-    - cron: "27 6 * * *"
-    - cron: "17 7 * * *"
-    - cron: "47 8 * * *"
+    - cron: "7 4,5 * * *"
+    - cron: "26,34,44 5,6 * * *"      # Kiosko met ses unes en ligne vers 7 h 22
+    - cron: "17 8 * * *"
     - cron: "17 20 * * *"
     - cron: "37 21 * * *"
   workflow_dispatch:
@@ -30,14 +28,16 @@ jobs:
         run: |
           mkdir sortie
           git fetch --depth=1 origin unes && git show FETCH_HEAD:unes.json > sortie/unes.json || rm -f sortie/unes.json
+          cp sortie/unes.json avant.json || true
       - name: Chercher les unes
         run: |
           python3 ecran-mural/unes/collecte.py sortie/unes.json
           cat sortie/unes.json
       # Ailleurs que sur la branche principale, c'est un essai : rien n'est enregistré
       - name: Enregistrer
-        if: github.ref_name == github.event.repository.default_branch
+        if: github.ref_name == 'main'
         run: |
+          if cmp -s avant.json sortie/unes.json; then echo "Rien de nouveau"; exit 0; fi
           cd sortie
           git init -q -b unes
           git config user.name "github-actions[bot]"
