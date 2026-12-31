@@ -182,6 +182,49 @@
   #menu-more { flex: 0 0 auto; display: flex; align-items: center; font-size: 5vmin; color: #a8a8a8; }
   #menu-more svg { flex: 0 0 auto; width: 22vmin; height: 22vmin; background: #fff; border-radius: 1vmin; margin-right: 4vmin; }
 
+  /* À la une, New York et Liban, unes des journaux, vu d'ailleurs, dessin, semaine */
+  #headlines-title { flex: 1 1 auto; }
+  #headlines .bus-button { width: 24vmin; height: 10vmin; margin-right: 5vmin; border: 0; border-radius: 1.5vmin; background: #2a2a2a; color: #fff; font: inherit; font-size: 5.4vmin; }
+  #headlines-lead { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; margin: 2.5vmin 0 3vmin; }
+  #headlines-photo { flex: 0 0 auto; display: block; width: 60vmin; height: 40vmin; object-fit: cover; border-radius: 1vmin; margin-right: 4vmin; }
+  #headlines-count { font-size: 5vmin; margin-bottom: 1.6vmin; }
+  #headlines-text { font-size: 7.2vmin; -webkit-line-clamp: 4; }
+  #headlines-more .row { padding: 1.9vmin 0; }
+  #headlines-more .clamp { font-size: 5.6vmin; -webkit-line-clamp: 2; }
+  #headlines-more .kind { margin-right: 1.6vmin; }
+
+  #world-columns { flex: 1 1 auto; display: flex; margin-top: 3vmin; min-height: 0; }
+  #world-columns > div { flex: 1 1 0; min-width: 0; }
+  #world-columns > div + div { border-left: 0.4vmin solid #2a2a2a; margin-left: 4vmin; padding-left: 4vmin; }
+  #world-columns .name { font-size: 6vmin; }
+  #world-columns .small { margin: 1.2vmin 0 2vmin; }
+  #world-columns .row { padding: 2vmin 0; }
+  #world-columns .clamp { font-size: 5.8vmin; -webkit-line-clamp: 5; }
+
+  #frontpages-row { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: space-between; margin-top: 2vmin; }
+  #frontpages-row.few { justify-content: space-around; }
+  #frontpages-row img { flex: 0 1 auto; display: block; max-width: 48vmin; max-height: 80vmin; border-radius: 0.8vmin; }
+  #frontpages-row.few img { max-width: 70vmin; }
+  #frontpages .panel-top { font-size: 7vmin; }
+  #frontpages .clock { font-size: 9vmin; line-height: 1; }
+
+  #abroad-list .row, #week-list .row { display: block; }
+  #abroad-list { margin-top: 2vmin; }
+  #abroad-list .row { padding: 2.2vmin 0; }
+  #abroad-list .kind { font-size: 4.8vmin; margin-bottom: 0.8vmin; }
+  #abroad-list .clamp { font-size: 6.2vmin; -webkit-line-clamp: 2; }
+  #week-list { margin-top: 2vmin; }
+  #week-list .row { padding: 1.6vmin 0; }
+  #week-list .clamp { font-size: 5.2vmin; -webkit-line-clamp: 2; }
+  #week-list .kind { margin-right: 1.6vmin; }
+
+  #cartoon { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; padding: 3vmin; }
+  #cartoon-image { flex: 0 1 auto; display: block; min-width: 0; max-width: 118vmin; max-height: 94vmin; border-radius: 0.8vmin; margin-right: 4vmin; }
+  #cartoon-side { flex: 1 1 0; min-width: 0; align-self: stretch; padding: 3vmin 0; display: flex; flex-direction: column; justify-content: space-between; }
+  #cartoon-title { font-size: 5.4vmin; line-height: 1.12; }
+  #cartoon-side .small { font-size: 4.2vmin; margin-top: 2vmin; }
+  #cartoon .clock { font-size: 10.4vmin; line-height: 1; }
+
   .overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: flex; flex-direction: column; padding: 5vmin; background: #000; line-height: 1.15; }
   .overlay .panel-top { font-size: 7vmin; }
   .overlay .clock { font-size: 10vmin; }
@@ -277,7 +320,15 @@
     #upcoming .row { font-size: 6.5vmin; }
     #news-lead .grow { flex: 0 0 auto; }
     .panel-top { font-size: 7.5vmin; }
-    #news-lead, #sky-body, #chess, #menu-list { flex-direction: column; }
+    #news-lead, #sky-body, #chess, #menu-list, #headlines-lead, #world-columns, #cartoon { flex-direction: column; }
+    #headlines-lead .grow { flex: 0 0 auto; }
+    #headlines-photo { width: 84vmin; height: 52vmin; margin: 0 0 3vmin; }
+    #headlines .bus-button { width: 18vmin; margin-right: 3vmin; }
+    #world-columns > div { flex: 0 0 auto; }
+    #world-columns > div + div { border-left: 0; margin: 4vmin 0 0; padding: 0; }
+    #frontpages-row { flex-wrap: wrap; }
+    #frontpages-row img, #frontpages-row.few img { max-width: 44vmin; max-height: 66vmin; margin: 0 0 3vmin; }
+    #cartoon-image { max-width: 94vmin; margin: 0 0 3vmin; }
     .dish { flex: 0 0 auto; }
     .dish + .dish { border-left: 0; margin: 5vmin 0 0; padding: 0; }
     #news-photo { width: 84vmin; height: 52vmin; margin: 0 0 3vmin; }
@@ -382,6 +433,32 @@
     <div id="news-more"></div>
   </div>
 
+  <div id="headlines" class="panel hidden">
+    <div class="panel-top"><div id="headlines-title"></div><button type="button" class="bus-button">Bus</button><div class="clock">--:--</div></div>
+    <div id="headlines-lead"><img id="headlines-photo" alt=""><div class="grow"><div id="headlines-count" class="kind"></div><div id="headlines-text" class="clamp"></div></div></div>
+    <div id="headlines-more"></div>
+  </div>
+  <div id="world" class="panel hidden">
+    <div class="panel-top"><div id="world-title"></div><div class="clock">--:--</div></div>
+    <div id="world-columns"></div>
+  </div>
+  <div id="frontpages" class="panel hidden">
+    <div class="panel-top"><div id="frontpages-title"></div><div class="clock">--:--</div></div>
+    <div id="frontpages-row"><img id="front-0" alt=""><img id="front-1" alt=""><img id="front-2" alt=""></div>
+  </div>
+  <div id="abroad" class="panel hidden">
+    <div class="panel-top"><div>Vu d’ailleurs</div><div class="clock">--:--</div></div>
+    <div id="abroad-list"></div>
+  </div>
+  <div id="cartoon" class="hidden">
+    <img id="cartoon-image" alt="">
+    <div id="cartoon-side"><div><div id="cartoon-title"></div><div id="cartoon-credit" class="small"></div></div><div class="clock">--:--</div></div>
+  </div>
+  <div id="week" class="panel hidden">
+    <div class="panel-top"><div>La semaine en 5 titres</div><div class="clock">--:--</div></div>
+    <div id="week-list"></div>
+  </div>
+
   <div id="sky" class="panel hidden">
     <div class="panel-top"><div id="sky-title">Le ciel ce soir</div><div class="clock">--:--</div></div>
     <div id="sky-body">
@@ -463,7 +540,7 @@
     <button id="cancel" type="button">Annuler</button>
     <button id="save" type="button">Enregistrer</button>
   </div>
-  <div id="credit"><span id="version"></span> Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu : Parlons Basket, L’Équipe et @shamsbot (Bluesky). Échecs : Lichess. Ce jour-là : Wikipédia, CC BY-SA 4.0. Œuvres : Art Institute of Chicago.</div>
+  <div id="credit"><span id="version"></span> Bus : Île-de-France Mobilités (PRIM). Pluie : Open-Meteo.com, CC BY 4.0. Séances : Le Méliès, Montreuil. NBA : ESPN. Actu basket : Parlons Basket, L’Équipe et @shamsbot (Bluesky). Titres et unes : comptes Bluesky, sites et kiosques des journaux, The New York Times, Kiosko.net. Vu d’ailleurs : Courrier international. Dessins : © Chappatte. Échecs : Lichess. Ce jour-là : Wikipédia, CC BY-SA 4.0. Œuvres : Art Institute of Chicago.</div>
 </div>
 
 <script>
@@ -481,11 +558,16 @@
   // Écrans affichés hors des bus et de la nuit, selon l'heure de fin de la plage.
   // Un écran sans données est sauté ; s'il n'en reste aucun, l'heure s'affiche.
   var PLAYLIST = [
-    { until: 7 * 60 + 50, week: ["clock", "nba", "french", "shams", "news"], weekend: ["clock", "nba", "french", "shams", "news"] },
-    { until: 14 * 60, week: ["clock", "menu", "art", "history", "cinema"], weekend: ["clock", "menu", "art", "history", "cinema"] },
+    { until: 7 * 60 + 50, week: ["clock", "headlines", "frontpages", "nba", "french", "world", "headlines", "abroad", "shams", "news"],
+      weekend: ["clock", "headlines", "frontpages", "nba", "french", "world", "headlines", "week", "abroad", "shams", "news"] },
+    { until: 14 * 60, week: ["clock", "headlines", "frontpages", "menu", "art", "world", "history", "abroad", "cinema", "cartoon"],
+      weekend: ["clock", "headlines", "frontpages", "week", "menu", "art", "world", "history", "abroad", "cinema", "cartoon"] },
     { until: 17 * 60, week: ["clock", "art", "chess", "cinema"], weekend: ["clock", "art", "chess", "cinema"] },
-    { until: 20 * 60, week: ["clock", "menu", "cinema", "art"], weekend: [] },
-    { until: 23 * 60, week: ["clock", "cinema", "sky", "upcoming"], weekend: ["clock", "cinema", "sky", "upcoming"] }
+    { until: 20 * 60, week: ["clock", "headlines", "menu", "cinema", "world", "art", "abroad", "cartoon"], weekend: [] },
+    { until: 21 * 60, week: ["clock", "headlines", "cinema", "world", "sky", "abroad", "upcoming", "cartoon"],
+      weekend: ["clock", "headlines", "cinema", "week", "world", "sky", "abroad", "upcoming", "cartoon"] },
+    { until: 23 * 60, week: ["clock", "headlines", "frontpages", "cinema", "world", "sky", "abroad", "upcoming", "cartoon"],
+      weekend: ["clock", "headlines", "frontpages", "cinema", "week", "world", "sky", "abroad", "upcoming", "cartoon"] }
   ];
 
   // Danton, quai 7767 vers Paris : une seule requête par relevé
@@ -559,6 +641,47 @@
   var SHAMS_SKIP = /^(RT |🔁|Reporting|Joining|Read |Just in on)|Nike|expansion|podcast/i;
   var SHAMS_PER_PAGE = 2;
   var NEWS_PER_PAGE = 3;
+  // Titres de presse : les comptes Bluesky officiels, lus sans clé par la tablette.
+  // Rien n'est recopié dans ce dépôt : les titres appartiennent aux journaux.
+  // « last » : messages demandés, de quoi couvrir une édition ; « plain » : titres factuels, affichés de préférence
+  var PRESS_URL = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?filter=posts_no_replies&actor=";
+  var PRESS = [
+    { id: "humanite.fr", name: "L’Humanité", last: 60, front: /^l.humanité (magazine )?du \d/i },
+    { id: "liberation.fr", name: "Libération", last: 100, plain: true, front: /\bune de libération/i },
+    { id: "lemonde.fr", name: "Le Monde", last: 100, plain: true },
+    { id: "nouvelobs.com", name: "L’Obs", last: 50 },
+    { id: "lefigaro.fr", name: "Le Figaro", last: 60 },
+    { id: "lesechosfr.bsky.social", name: "Les Échos", last: 70 },
+    { id: "franceinter.fr", name: "France Inter", last: 30, plain: true },
+    { id: "franceinfo.fr", name: "franceinfo", last: 100, plain: true },
+    { id: "mediapart.fr", name: "Mediapart", last: 30 },
+    { id: "la-croix.com", name: "La Croix", last: 60, plain: true },
+    { id: "leparisien.fr", name: "Le Parisien", last: 100, plain: true },
+    { id: "courrierinter.bsky.social", name: "Courrier int.", last: 50 },
+    { id: "rfi.fr", name: "RFI", last: 100, plain: true },
+    { id: "france24.com", name: "France 24", last: 70, plain: true }
+  ];
+  var PRESS_ENOUGH = 10;        // rédactions lues sans lesquelles on réessaie plus tôt
+  var MORNING_END = 14 * 60;    // avant : édition du matin, depuis la veille 18 h ; après : du soir, depuis 7 h
+  var STORIES = 3;
+  var STORY_MIN = 2;            // rédactions au moins pour faire un sujet
+  var NYT_URL = "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml";
+  var LEBANON = /\b(liban|libanais|libanaise|libanaises|beyrouth|hezbollah|finul)\b/i;
+  var LEBANON_HOURS = 48;
+  // Les unes, dans l'ordre d'affichage. L'Humanité et Libération les publient sur Bluesky ;
+  // « unes.json » donne l'adresse de celles que la tablette ne peut pas trouver seule (unes/collecte.py).
+  var FRONTS = ["humanite.fr", "liberation.fr", "lemonde", "lefigaro", "lesechos", "lacroix", "leparisien", "lequipe", "lorientlejour", "nytimes"];
+  var FRONTS_PER_PAGE = 3;
+  var FRONTS_URL = "https://raw.githubusercontent.com/ASKR2065/Bus-Danton/unes/unes.json";
+  var LEMONDE_URL = "https://lmo-lmo-production-api.twipecloud.net/Data/DataService.svc/getcontentpackagelist/TWPLMOLMO/0/5";
+  var LEMONDE_IMAGE = "https://lmo-lmo-webreader-production.twipemobile.com/data/";
+  var ABROAD = "courrierinter.bsky.social";   // titres déjà en français, tirés de la presse étrangère
+  var ABROAD_HOURS = 36;
+  var ABROAD_ROWS = 3;
+  var ABROAD_SKIP = /horoscope|informations de la nuit|modern love|articles à lire/i;
+  var CARTOON_URL = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?filter=posts_with_media&limit=50&actor=chappatte.bsky.social";
+  var CARTOON_DAYS = 8;         // au-delà, l'écran du dessin est sauté
+  var WEEK_ROWS = 5;
   // « Ce jour-là » : la sélection de Wikipédia en français pour la date
   var HISTORY_URL = "https://fr.wikipedia.org/api/rest_v1/feed/onthisday/selected/";
   var HISTORY_MAX = 3;
@@ -1230,6 +1353,468 @@
     });
   }
 
+  /* ---------- Titres de presse ---------- */
+
+  var feeds = {};               // derniers messages lus, par compte
+  var edition = { id: "", stories: [] };
+  var nyt = [];
+
+  function paperOf(id) { return PRESS.filter(function (p) { return p.id === id; })[0]; }
+  function https(url) { return /^https:\/\//.test(url || "") ? url : ""; }
+
+  function editionOf(date) {
+    var morning = dayMinute(date) < MORNING_END;
+    return {
+      id: isoDay(date) + (morning ? " matin" : " soir"),
+      morning: morning,
+      from: new Date(date.getFullYear(), date.getMonth(), date.getDate() - (morning ? 1 : 0), morning ? 18 : 7).getTime()
+    };
+  }
+
+  // Sans lien, émoji, mot-dièse ni mention « En direct »
+  function cleanTitle(t) {
+    return t.replace(/https?:\/\/\S+/g, "").replace(/\b([a-z]\.[a-z-]+\.(fr|com)|ebx\.sh|rfi\.my|f24\.my)\/\S+/gi, "")
+      .replace(/[\ud800-\udbff][\udc00-\udfff]|[\u2190-\u21ff\u2600-\u27bf\u2900-\u297f\u2b00-\u2bff\ufe0f\u200d]/g, "")
+      .replace(/#(\S)/g, "$1").replace(/\s+/g, " ").replace(/^[\s\/|–-]+/, "")
+      .replace(/^(en direct|direct|urgent|alerte info|reportage|récit|vidéos?|infographies?|témoignages?|grand entretien|entretien)\s*[-–—:,.]\s*/i, "").trim();
+  }
+  // À l'affichage : majuscule, apostrophes et espaces de la typographie française
+  function tidy(t) {
+    t = t.replace(/^France\s*: /, "").replace(/([a-zà-ÿ])'(?=[a-zà-ÿ])/gi, "$1’").replace(/«\s*/g, "«\u00a0").replace(/\s*»/g, "\u00a0»").replace(/([^\s:;?!])\s*([:;?!]+)(?=\s|$)/g, "$1\u00a0$2");
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  function readPost(paper, item) {
+    var record = item.post.record;
+    var embed = item.post.embed || {};
+    embed = embed.media || embed;
+    var card = embed.external || {};
+    var picture = (embed.images || [])[0] || {};
+    var shape = picture.aspectRatio || {};
+    var raw = cleanTitle(record.text || "");
+    var link = card.uri || "";
+    (record.facets || []).forEach(function (f) {
+      (f.features || []).forEach(function (x) { if (!link) link = x.uri || ""; });
+    });
+    return {
+      c: paper.id, t: new Date(record.createdAt).getTime(),
+      title: cleanTitle(card.title || "") || raw, more: card.title ? raw : "", card: !!card.title,
+      url: https(link).replace(/[?#&]utm_.*|#.*$/, ""), photo: https(card.thumb || picture.thumb),
+      // La une du lendemain : une image en hauteur, sans lien vers un article
+      front: paper.front && !card.title && paper.front.test(raw) && shape.height > shape.width ? https(picture.fullsize) : ""
+    };
+  }
+
+  // Un journal après l'autre, pour ménager la tablette
+  function requestPress() { requestPaper(0, 0); }
+  function requestPaper(i, read) {
+    var paper = PRESS[i];
+    if (!paper) {
+      if (read >= PRESS_ENOUGH) loaded("headlines");
+      composeEdition(new Date());
+      render();
+      return;
+    }
+    get(PRESS_URL + paper.id + "&limit=" + paper.last, "", function (status, data) {
+      var ok = status === 200 && data && data.feed;
+      if (ok) {
+        feeds[paper.id] = data.feed.filter(function (item) { return !item.reason; })
+          .map(function (item) { return readPost(paper, item); });
+      }
+      requestPaper(i + 1, read + (ok ? 1 : 0));
+    });
+  }
+
+  /* Choix des sujets : les titres proches sont regroupés, et un sujet vaut le nombre de rédactions qui en parlent. */
+
+  var COMMON = {};              // mots sans sens propre, et saison des fêtes
+  ("a afin ai aient ainsi alors annee annees ans apres assure au aucun aucune aujourd aura auront aussi autant autour autre autres aux avait avant avec avoir ayant bien bilan ca car ce ceci cela celle celles celui cent cependant certains ces cet cette ceux chaque chez cinq comme comment contre coup d dans de debut depuis derniere dernier dernieres derniers des deux devant deviendra devient devrait dire dit dix doit doivent donc dont du durant elle elles en encore enfin entre envers es est et etaient etait etant etat ete etes etre eu eux face faire fait faites fallait faut fin font grand grande grands hier heure heures homme ici il ils j jamais je jeudi jour journee jours jusqu jusque l la laquelle le les lequel leur leurs lui lundi m ma mais malgre mardi matin me meme memes mercredi mes mieux mille million millions mis mise moi moins mois mon monde n ne ni non nos notre nous nouveau nouveaux nouvel nouvelle nouvelles on ont ou oui par parce pari parmi pas peu peut peuvent plus plusieurs pour pourquoi pourrait pourraient premier premiere pres prochain prochaine puis qu quand quatre que quel quelle quelles quelques quels qui quoi qualifie s sa samedi sans se selon semaine sept sera seront ses seul si six soi soir soit son sont sous souvent sur surtout t ta te tel telle temps tes toi ton toujours tous tout toute toutes tres trois trop tu un une va vers veut veulent vendredi dimanche via voici voila vont vos votre vous vraiment y direct video photos podcast reportage enquete recit entretien analyse interview edito editorial tribune infographie carte cartes actu info infos exclusif urgent annonce annoncent explique affirme estime raconte appelle demande decembre janvier fevrier mars avril mai juin juillet aout septembre octobre novembre the of and to in for on with from after at as an by is are be it its his her their new what how why who noel fete fetes cadeau cadeaux reveillon image images photo serie series film films livre livres critique critiques minute pays question questions sait savoir suite raison raisons ex gros petit petite petits bon bonne mal peine site sites cas chose choses fois lieu place part gens vie mort morts tue tues blesse blesses")
+    .split(" ").forEach(function (w) { COMMON[w] = 1; });
+  // Le même pays sous plusieurs noms
+  var SAME = [[/^cub(a|ain)|^havane$/, "cuba"], [/^ukrain|^(kiev|kyiv)$/, "ukrain"], [/^russ|^moscou$/, "russi"], [/^israel/, "israel"], [/^iran/, "iran"],
+    [/^liban|^beyrouth$/, "liban"], [/^gaz(a|aoui)/, "gaza"], [/^chin(e|ois)/, "chine"], [/^syri/, "syrie"], [/^palestin/, "palestin"]];
+  // Mots fréquents, qui comptent moins ; institutions, jamais le nom propre d'un sujet à elles seules
+  var WEAK = stems("etats unis trump donald macron emmanuel president presidente ministre premier premiere france francais francaise paris guerre police justice pere mere enfant enfants femme femmes europe europeen gouvernement americain americaine americains numero prix plan accord projet mondial national internationale securite service sante travail argent euros millions morts tete rue ville maison histoire");
+  var BODIES = stems("conseil assemblee senat cour tribunal parlement ministere constitution constitutionnel");
+
+  function stems(list) {
+    var set = {};
+    list.split(" ").forEach(function (w) { set[stem(w)] = 1; });
+    return set;
+  }
+  function stem(w) {
+    for (var i = 0; i < SAME.length; i++) if (SAME[i][0].test(w)) return SAME[i][1];
+    if (w.length > 5) w = w.replace(/(ements?|ations?|ateurs?|atrices?|iennes?|iens?|aines?|ains?|aises?|ais|eennes?|eens?|iques?)$/, "");
+    if (w.length > 4) w = w.replace(/(ees?|es|s|x|e)$/, "");
+    return w;
+  }
+  function wordsOf(t) {
+    t = t.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return t.split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2 && !COMMON[w] && !/^20\d\d$/.test(w); })
+      .map(stem).filter(function (w) { return w.length > 1; });
+  }
+  // Noms propres : une majuscule ailleurs qu'en tête de phrase
+  function properNames(title) {
+    var names = {};
+    (title.match(/[^\s«“"(:.!?]\s+[A-ZÀ-Ý][\wÀ-ÿ’'-]+/g) || []).forEach(function (m) {
+      wordsOf(m.slice(1)).forEach(function (w) { names[w] = 1; });
+    });
+    return names;
+  }
+  function likeness(a, b, skip) { var sum = 0; for (var w in a) if (b[w] && !(skip && skip[w])) sum += a[w] * b[w]; return sum; }
+  function unit(v) {
+    var n = 0, w;
+    for (w in v) n += v[w] * v[w];
+    n = Math.sqrt(n) || 1;
+    for (w in v) v[w] /= n;
+    return v;
+  }
+
+  function findStories(posts) {
+    var df = {}, inside = {}, capital = {}, idf = {}, index = {}, pairs = [];
+    var items = posts.map(function (p, i) {
+      var it = { i: i, post: p, title: wordsOf(p.title), more: wordsOf(p.more), names: properNames(p.title), v: {} };
+      it.title.forEach(function (w, k) {
+        if (k) inside[w] = (inside[w] || 0) + 1;
+        if (k && it.names[w]) capital[w] = (capital[w] || 0) + 1;
+      });
+      var seen = {};
+      it.title.concat(it.more).forEach(function (w) { if (!seen[w]) { seen[w] = 1; df[w] = (df[w] || 0) + 1; } });
+      return it;
+    });
+    Object.keys(df).forEach(function (w) { idf[w] = df[w] < 2 ? 0.3 * Math.log(items.length) : Math.log(items.length / df[w]); });
+
+    items.forEach(function (it) {
+      it.title.forEach(function (w) { it.v[w] = (it.v[w] || 0) + 1; });
+      it.more.forEach(function (w) { it.v[w] = (it.v[w] || 0) + 0.35; });
+      Object.keys(it.v).forEach(function (w) {
+        it.v[w] = Math.min(it.v[w], 1.35) * idf[w] * (it.names[w] ? 1.5 : 1) * (WEAK[w] ? 0.45 : 1);
+      });
+      unit(it.v);
+      // Ressemblance avec les titres précédents, par mots communs seulement
+      var sums = {};
+      Object.keys(it.v).forEach(function (w) {
+        (index[w] = index[w] || []).forEach(function (other) { sums[other.i] = (sums[other.i] || 0) + it.v[w] * other.v[w]; });
+        index[w].push(it);
+      });
+      Object.keys(sums).forEach(function (j) { if (sums[j] >= 0.18) pairs.push([sums[j], Number(j), it.i]); });
+      it.group = { items: [it], v: it.v };
+    });
+
+    // Deux groupes fusionnent, du plus proche au plus lointain, tant qu'ils se ressemblent en moyenne
+    pairs.sort(function (a, b) { return b[0] - a[0] || a[1] - b[1] || a[2] - b[2]; }).forEach(function (pair) {
+      var a = items[pair[1]].group, b = items[pair[2]].group;
+      if (a === b || likeness(a.v, b.v) < 0.3) return;
+      a.items = a.items.concat(b.items);
+      a.v = {};
+      a.items.forEach(function (it) { it.group = a; for (var w in it.v) a.v[w] = (a.v[w] || 0) + it.v[w]; });
+      unit(a.v);
+    });
+
+    var groups = items.map(function (it) { return it.group; }).filter(function (g, i, all) { return all.indexOf(g) === i && g.items.length > 1; });
+    groups = groups.filter(function (g) {
+      var papers = {}, count = {};
+      g.items.forEach(function (it) { papers[it.post.c] = 1; for (var w in it.v) count[w] = (count[w] || 0) + 1; });
+      g.size = Object.keys(papers).length + Math.min(g.items.length, 30) / 100;
+      g.top = Object.keys(g.v).sort(function (a, b) { return g.v[b] - g.v[a]; }).slice(0, 4);
+      // Noms propres du sujet : parmi ses mots clés, puis ceux que portent presque tous ses titres
+      g.names = g.top.concat(Object.keys(count).filter(function (w) {
+        return g.top.indexOf(w) < 0 && g.items.filter(function (it) { return it.title.indexOf(w) >= 0; }).length >= g.items.length * 0.6;
+      })).filter(function (w) {
+        return !WEAK[w] && !BODIES[w] && df[w] >= Math.max(5, items.length * 0.03) && (capital[w] || 0) >= 0.6 * (inside[w] || 1);
+      });
+      // Un vrai sujet : deux mots précis partagés par la moitié de ses titres
+      return g.size >= STORY_MIN && Object.keys(count).filter(function (w) { return count[w] >= g.items.length / 2 && idf[w] > 1.5; }).length > 1;
+    }).sort(function (a, b) { return b.size - a.size; });
+
+    // Un seul sujet par thème
+    var chosen = [];
+    groups.forEach(function (g) {
+      var known = chosen.some(function (o) {
+        return o.top[0] === g.top[0] || likeness(o.v, g.v) > 0.16 || o.names.some(function (w) { return g.names.indexOf(w) >= 0; });
+      });
+      if (!known && chosen.length < STORIES) chosen.push(g);
+    });
+    return chosen.map(function (g) { return storyOf(g, items); }).sort(function (a, b) { return b.size - a.size; });
+  }
+
+  // Une rédaction compte si l'un de ses titres ressemble nettement au sujet, ou en contient le nom propre
+  function storyOf(g, items) {
+    var best = {}, name = g.names[0], photos = {};
+    var last = Math.max.apply(null, g.items.map(function (it) { return it.post.t; }));
+    // Le titre qui résume le mieux : central, récent, de longueur moyenne, sans citation ni question
+    function score(it) {
+      var p = it.post, t = p.title, s = likeness(it.v, g.v);
+      s *= (p.card ? 1 : 0.75) * (1 - Math.max(0, Math.min((last - p.t) / 3600000, 12)) * 0.02);
+      if (t.length > 105) s *= Math.max(0.5, 1 - (t.length - 105) / 90);
+      if (t.length < 40) s *= 0.8;
+      if (/^[«"“]/.test(t)) s *= 0.65;
+      if (/\?|témoign|direct|images|vidéo|\.\.\.|…|^info /i.test(t)) s *= 0.7;
+      return s;
+    }
+    items.forEach(function (it) {
+      if (it.post.photo) photos[it.post.photo] = (photos[it.post.photo] || 0) + 1;
+      var s = likeness(it.v, g.v);
+      // « Conseil » seul ne suffit pas : Conseil constitutionnel et Conseil de sécurité sont deux sujets
+      if (!((s >= 0.4 && likeness(it.v, g.v, BODIES) >= 0.2) || (name && s >= 0.1 && it.title.indexOf(name) >= 0))) return;
+      s = score(it);
+      if (!best[it.post.c] || s > best[it.post.c].s) best[it.post.c] = { s: s, post: it.post };
+    });
+    var ranked = g.items.map(function (it) { return { s: score(it) * (paperOf(it.post.c).plain ? 1 : 0.8), post: it.post }; })
+      .sort(function (a, b) { return b.s - a.s; });
+    // Une image reprise par plusieurs titres est un visuel d'habillage, pas une photo
+    var photo = ranked.filter(function (r) { return r.post.photo && photos[r.post.photo] === 1; })[0];
+    return {
+      title: tidy(ranked[0].post.title),
+      photo: photo ? photo.post.photo : "",
+      from: paperOf(ranked[0].post.c).name,
+      size: Object.keys(best).length,
+      words: g.names.concat(g.top)
+    };
+  }
+
+  function composeEdition(date) {
+    var now = editionOf(date);
+    var posts = [];
+    PRESS.forEach(function (p) {
+      if (!feeds[p.id]) return;
+      posts = posts.concat(feeds[p.id].filter(function (m) { return m.t >= now.from && !m.front && m.title.length > 15; }));
+    });
+    edition = { id: now.id, stories: posts.length ? findStories(posts) : [] };
+    if (edition.stories.length) keepWeek();
+    preloadFronts();
+  }
+
+  function renderHeadlines(date) {
+    var lead = edition.stories[0];
+    text($("headlines-title"), editionOf(date).morning ? "À la une ce matin" : "À la une ce soir");
+    text($("headlines-count"), lead.from);
+    text($("headlines-text"), lead.title);
+    var photo = $("headlines-photo");
+    if (photo.getAttribute("src") !== lead.photo) {
+      if (lead.photo) photo.src = lead.photo;
+      else photo.removeAttribute("src");
+    }
+    show(photo, !!lead.photo);
+    var box = $("headlines-more");
+    rebuild(box, edition.stories.slice(1).map(function (s) { return [s.from, s.title]; }), function (s) {
+      var row = add(box, "div", "row");
+      var line = add(row, "div", "clamp");
+      add(line, "span", "kind", s[0]);
+      add(line, "span", "", s[1]);
+    });
+  }
+  $("headlines-photo").onerror = function () {
+    if (!this.getAttribute("src") || !edition.stories.length) return;
+    edition.stories[0].photo = "";
+    render();
+  };
+
+  // New York Times, dans l'ordre de sa page d'accueil, et le Liban vu par RFI
+  function requestNyt() {
+    get(NYT_URL, "", function (status, data, x) {
+      if (status !== 200) return;
+      var items = new DOMParser().parseFromString(x.responseText, "text/xml").getElementsByTagName("item");
+      var list = [].map.call(items, function (item) {
+        var title = item.getElementsByTagName("title")[0];
+        return title ? title.textContent.trim() : "";
+      }).filter(function (t) { return t.length > 20; });
+      if (!list.length) return;
+      nyt = list.slice(0, 4);
+      loaded("world");
+      render();
+    });
+  }
+
+  function lebanonTitles(date) {
+    return (feeds["rfi.fr"] || []).filter(function (p) {
+      return date.getTime() - p.t < LEBANON_HOURS * 60 * MIN && LEBANON.test(p.title);
+    }).slice(0, 2).map(function (p) { return tidy(p.title.replace(/^Liban\s*: /, "")); });
+  }
+
+  function renderWorld(date) {
+    var lebanon = lebanonTitles(date);
+    text($("world-title"), lebanon.length ? "New York et Liban" : "Vu de New York");
+    var box = $("world-columns");
+    var columns = [["The New York Times", "À la une en ce moment", lebanon.length ? nyt.slice(0, 2) : nyt]];
+    if (lebanon.length) columns.push(["Le Liban sur RFI", "Ces deux derniers jours", lebanon]);
+    rebuild(box, columns, function (c) {
+      var column = add(box, "div");
+      add(column, "div", "name kind", c[0]);
+      add(column, "div", "small", c[1]);
+      c[2].forEach(function (t) { add(add(column, "div", "row"), "div", "clamp", t); });
+    });
+  }
+
+  /* Les unes : celles du jour le matin, celles du lendemain le soir. Seules les images chargées sont montrées. */
+
+  var frontLists = { lemonde: [], others: {} };
+  var frontReady = {};          // adresse : vrai si chargée, faux si absente
+
+  function frontDay(date) { return sameDay(date, editionOf(date).morning ? 0 : 1); }
+
+  function frontOf(id, day) {
+    var iso = isoDay(day);
+    if (id === "nytimes") return "https://static01.nyt.com/images/" + iso.replace(/-/g, "/") + "/nytfrontpage/scan.jpg";
+    if (id === "lemonde") {
+      // Le numéro daté du dimanche vaut aussi pour le lundi
+      var issue = frontLists.lemonde.filter(function (o) { return o.day === iso || (day.getDay() === 1 && o.day === isoDay(sameDay(day, -1))); })[0];
+      return issue ? issue.src : "";
+    }
+    if (!paperOf(id)) return https((frontLists.others[id] || {})[iso]);
+    // Sur Bluesky, la une paraît la veille à partir de 17 h ; le quotidien passe avant le magazine
+    var from = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1, 17).getTime();
+    var found = (feeds[id] || []).filter(function (m) { return m.front && m.t >= from && m.t < from + 24 * 60 * MIN; });
+    var daily = found.filter(function (m) { return !/magazine/i.test(m.title); });
+    return (daily[0] || found[0] || { front: "" }).front;
+  }
+  function frontAddresses(date) {
+    return FRONTS.map(function (id) { return frontOf(id, frontDay(date)); }).filter(function (src) { return src; });
+  }
+  function frontPages(date) { return frontAddresses(date).filter(function (src) { return frontReady[src]; }); }
+
+  function preloadFronts() {
+    frontAddresses(new Date()).forEach(function (src) {
+      if (frontReady[src] !== undefined) return;
+      frontReady[src] = false;
+      var img = new Image();
+      img.onload = function () {
+        frontReady[src] = true;
+        if (frontPages(new Date()).length === FRONTS.length) loaded("frontpages");
+        render();
+      };
+      img.src = src;
+    });
+  }
+  // Demandées toutes les dix minutes tant qu'il en manque : certaines n'arrivent que vers 7 h 30
+  function requestFronts() {
+    Object.keys(frontReady).forEach(function (src) { if (!frontReady[src]) delete frontReady[src]; });
+    get(LEMONDE_URL, "", function (status, data) {
+      if (status === 200 && data && data.length) {
+        frontLists.lemonde = data.filter(function (o) { return o.ContentPackageId && o.ThumbnailId; }).map(function (o) {
+          return { day: String(o.PublicationDate).slice(0, 10), src: LEMONDE_IMAGE + Number(o.ContentPackageId) + "/covers/Preview-MEDIUM-" + Number(o.ThumbnailId) + ".jpg" };
+        });
+      }
+      get(FRONTS_URL, "", function (status, data) {
+        if (status === 200 && data) frontLists.others = data;
+        preloadFronts();
+      });
+    });
+  }
+
+  // 10 unes : 3, 3, 2 et 2, plutôt qu'une dernière page à une seule
+  function frontGroup(list, page) {
+    var pages = pagesFor(list.length, FRONTS_PER_PAGE);
+    var size = Math.floor(list.length / pages), larger = list.length % pages;
+    var start = page * size + Math.min(page, larger);
+    return list.slice(start, start + size + (page < larger ? 1 : 0));
+  }
+  function renderFrontPages(date, page) {
+    var list = frontPages(date);
+    var group = frontGroup(list, page);
+    text($("frontpages-title"), (list.length > 1 ? "Les unes" : "La une") + (editionOf(date).morning ? " du jour" : " de demain"));
+    cls($("frontpages-row"), group.length < 3 ? "few" : "");
+    [0, 1, 2].forEach(function (i) {
+      var img = $("front-" + i);
+      if (group[i] && img.getAttribute("src") !== group[i]) img.src = group[i];
+      show(img, !!group[i]);
+    });
+  }
+
+  /* Vu d'ailleurs : le sujet du moment dans la presse étrangère, d'après Courrier international */
+
+  // Le journal étranger cité par la présentation de l'article, entre guillemets
+  function sourceOf(t) {
+    var found = /(?:journal|quotidien|hebdomadaire|mensuel|magazine|site|média|chroniqueur|chroniqueuse|éditorialiste|journaliste|revue|chaîne|titre|agence)(?: [^“”.]{0,60})? “([A-ZÀ-Ý0-9][^”]{2,34})”/.exec(t) ||
+      /(?:selon|dans|pour|du|de|d’après|par|écrit|estime|rapporte|explique|souligne|analyse|constate|observe|raconte|note|résume|s’inquiète)(?: le| la| l’| les)? ?“([A-ZÀ-Ý][^”]{2,34})”/i.exec(t);
+    return found && /^[A-ZÀ-Ý0-9]/.test(found[1]) && found[1].split(" ").length < 5 ? found[1] : "";
+  }
+  function abroadList(date) {
+    var seen = {};
+    var posts = (feeds[ABROAD] || []).filter(function (p) {
+      if (!p.card || seen[p.title] || date.getTime() - p.t > ABROAD_HOURS * 60 * MIN || ABROAD_SKIP.test(p.title)) return false;
+      return seen[p.title] = true;
+    }).map(function (p) { return { title: p.title, from: sourceOf(p.more), names: properNames(p.title) }; });
+    // Le nom propre le plus présent dans les titres fait le sujet
+    var count = {};
+    posts.forEach(function (p) { Object.keys(p.names).forEach(function (w) { if (!WEAK[w] && !BODIES[w]) count[w] = (count[w] || 0) + 1; }); });
+    var top = Object.keys(count).sort(function (a, b) { return count[b] - count[a]; })[0];
+    var same = posts.filter(function (p) { return count[top] >= ABROAD_ROWS && wordsOf(p.title).indexOf(top) >= 0; });
+    var list = same.length >= ABROAD_ROWS ? same : posts.filter(function (p) { return p.from; });
+    // D'abord les articles dont le journal d'origine est cité, un par journal
+    var used = {};
+    var named = list.filter(function (p) { if (!p.from || used[p.from]) return false; return used[p.from] = true; });
+    return named.concat(list.filter(function (p) { return !p.from; })).slice(0, ABROAD_ROWS);
+  }
+  function renderAbroad(date) {
+    var box = $("abroad-list");
+    rebuild(box, abroadList(date).map(function (p) { return [p.from, tidy(p.title)]; }), function (p) {
+      var row = add(box, "div", "row");
+      add(row, "div", "kind", p[0] ? p[0] + ", dans Courrier international" : "Courrier international");
+      add(row, "div", "clamp", p[1]);
+    });
+  }
+
+  /* Dessin de presse : le dernier que Chappatte publie lui-même en français, entier et signé */
+
+  var cartoon = { t: 0, src: "", title: "", credit: "" };
+  function requestCartoon() {
+    get(CARTOON_URL, "", function (status, data) {
+      if (status !== 200 || !data || !data.feed) return;
+      loaded("cartoon");
+      var last = data.feed.filter(function (item) { return !item.reason; }).map(function (item) {
+        var images = (item.post.embed || {}).images || [];
+        var parts = /^([\s\S]+?)\s*[–-]\s*(© ?Chappatte) dans ([^👉]+)/.exec(item.post.record.text || "");
+        if (images.length !== 1 || !parts) return null;
+        return {
+          t: new Date(item.post.record.createdAt).getTime(), src: https(images[0].fullsize),
+          title: parts[1].replace(/^.*Bluesky\s*:\s*/, ""),
+          credit: parts[2] + ", " + parts[3].replace(/@letemps\.ch/, "Le Temps").replace(/\s+,/g, ",").replace(/[\s,-]+$/, "")
+        };
+      }).filter(function (c) { return c && c.src; })[0];
+      if (!last || last.src === cartoon.src) return;
+      var img = new Image();
+      img.onload = function () { cartoon = last; render(); };
+      img.src = last.src;
+    });
+  }
+  function renderCartoon() {
+    var img = $("cartoon-image");
+    if (img.getAttribute("src") !== cartoon.src) img.src = cartoon.src;
+    text($("cartoon-title"), tidy(cartoon.title));
+    text($("cartoon-credit"), cartoon.credit);
+  }
+
+  /* La semaine en 5 titres : la tablette retient les sujets de chaque édition, et les classe le dimanche */
+
+  function keepWeek() {
+    var oldest = Date.now() - 7 * 24 * 60 * MIN;
+    var kept = load("mural_week", []).filter(function (o) { return o.e !== edition.id && o.t > oldest; });
+    edition.stories.forEach(function (s) { kept.push({ e: edition.id, t: Date.now(), n: s.size, title: s.title, w: s.words }); });
+    store("mural_week", kept);
+  }
+  function weekList(date) {
+    if (date.getDay() !== 0) return [];
+    var monday = sameDay(date, -6).getTime();
+    var themes = [];
+    load("mural_week", []).filter(function (o) { return o.t >= monday; }).sort(function (a, b) { return b.n - a.n; }).forEach(function (o) {
+      var known = themes.filter(function (h) {
+        return o.w[0] === h.w[0] || o.w.filter(function (w, i) { return o.w.indexOf(w) === i && h.w.indexOf(w) >= 0; }).length > 1;
+      })[0];
+      if (known) known.sum += o.n;
+      else themes.push({ w: o.w, sum: o.n, t: o.t, title: o.title });
+    });
+    return themes.sort(function (a, b) { return b.sum - a.sum; }).slice(0, WEEK_ROWS).sort(function (a, b) { return a.t - b.t; });
+  }
+  function renderWeek(date) {
+    var box = $("week-list");
+    rebuild(box, weekList(date).map(function (h) { return [DAYS[new Date(h.t).getDay()], h.title]; }), function (h) {
+      var line = add(add(box, "div", "row"), "div", "clamp");
+      add(line, "span", "kind", h[0].charAt(0).toUpperCase() + h[0].slice(1));
+      add(line, "span", "", h[1]);
+    });
+  }
+
   /* ---------- Ce jour-là ---------- */
 
   var history = { day: "", events: [] };
@@ -1656,10 +2241,16 @@
     shams: { pages: function (d) { return shamsList(d).length ? 1 : 0; }, render: renderShams, request: requestShams },
     history: { pages: function (d) { return history.day === isoDay(d) && history.events.length ? 1 : 0; }, render: renderHistory, request: requestHistory },
     menu: { pages: function (d) { return menuOf(d).length ? 1 : 0; }, render: renderMenu, request: requestMenus },
+    headlines: { pages: function (d) { return edition.id === editionOf(d).id && edition.stories.length ? 1 : 0; }, render: renderHeadlines, request: requestPress },
+    world: { pages: function () { return nyt.length > 1 ? 1 : 0; }, render: renderWorld, request: requestNyt },
+    frontpages: { pages: function (d) { return pagesFor(frontPages(d).length, FRONTS_PER_PAGE); }, render: renderFrontPages, request: requestFronts },
+    abroad: { pages: function (d) { return abroadList(d).length > 1 ? 1 : 0; }, render: renderAbroad },
+    cartoon: { pages: function (d) { return cartoon.src && d.getTime() - cartoon.t < CARTOON_DAYS * 24 * 60 * MIN ? 1 : 0; }, render: renderCartoon, request: requestCartoon },
+    week: { pages: function (d) { return weekList(d).length > 2 ? 1 : 0; }, render: renderWeek },
     chess: { pages: function (d) { return chess.day === isoDay(d) ? 1 : 0; }, render: renderChess, request: requestChess },
     sky: { pages: function () { return 1; }, render: renderSky }
   };
-  var PANELS = ["art", "cinema", "nba", "french", "upcoming", "shams", "news", "history", "menu", "chess", "sky"];
+  var PANELS = ["art", "cinema", "nba", "french", "upcoming", "shams", "news", "history", "menu", "headlines", "world", "frontpages", "abroad", "cartoon", "week", "chess", "sky"];
 
   function playlist(date) {
     var m = dayMinute(date);

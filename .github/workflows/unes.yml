@@ -1,0 +1,47 @@
+# Note plusieurs fois par jour l'adresse des unes des journaux, lue ensuite par l'écran mural.
+# Le résultat va sur la branche « unes » : la page elle-même ne change pas.
+name: Unes des journaux
+
+on:
+  schedule:               # heures UTC : Paris est à +1 l'hiver, +2 l'été
+    - cron: "7 4,5 * * *"
+    - cron: "26,34,44 5,6 * * *"      # Kiosko met ses unes en ligne vers 7 h 22
+    - cron: "17 8 * * *"
+    - cron: "17 20 * * *"
+    - cron: "37 21 * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/unes.yml", "ecran-mural/unes/collecte.py"]
+
+permissions:
+  contents: write
+
+concurrency: unes
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reprendre la liste précédente
+        run: |
+          mkdir sortie
+          git fetch --depth=1 origin unes && git show FETCH_HEAD:unes.json > sortie/unes.json || rm -f sortie/unes.json
+          cp sortie/unes.json avant.json || true
+      - name: Chercher les unes
+        run: |
+          python3 ecran-mural/unes/collecte.py sortie/unes.json
+          cat sortie/unes.json
+      # Ailleurs que sur la branche principale, c'est un essai : rien n'est enregistré
+      - name: Enregistrer
+        if: github.ref_name == 'main'
+        run: |
+          if cmp -s avant.json sortie/unes.json; then echo "Rien de nouveau"; exit 0; fi
+          cd sortie
+          git init -q -b unes
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add unes.json
+          git commit -q -m "Unes du $(TZ=Europe/Paris date +'%d/%m/%Y %H:%M')"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" unes
