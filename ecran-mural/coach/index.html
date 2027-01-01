@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Coach de musculation</title>
+<!--
+  S'ouvre depuis l'écran mural : appui de deux secondes en bas à gauche.
+  Pensé pour une tablette Android 8.1 : JavaScript ES5, pas de gap en flexbox.
+  1rem = 1/100 de la hauteur d'un écran 16:10. L'historique reste dans la mémoire de la tablette.
+  Dessins : Everkinetic et cshep442 via wger.de, CC BY-SA 3.0 et 4.0, modifiés.
+-->
+<style>
+@font-face { font-family: Roboto; font-weight: 100 900; src: url(roboto.woff2) format('woff2'); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: #10291f; overflow: hidden; }
+body { color: #fff; font-family: Roboto, sans-serif; font-weight: 700; line-height: 1.1; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#stage { position: absolute; top: 50%; left: 50%; width: 160rem; height: 100rem; margin: -50rem 0 0 -80rem; overflow: hidden; }
+.view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 5rem; display: none; }
+.on { display: flex; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: .6rem solid #fff; outline-offset: .5rem; }
+.go { background: #c6f78a; color: #10291f; border-radius: 3rem; height: 15rem; font-size: 6.4rem; font-weight: 800; }
+.go:active, .soft:active { opacity: .75; }
+.soft { background: #244636; border-radius: 3rem; height: 15rem; font-size: 5.4rem; }
+.dim { color: #a9c4b2; }
+.lime { color: #c6f78a; }
+.grow { flex: 1 1 0; min-width: 0; }
+.num { font-variant-numeric: tabular-nums; }
+svg { display: block; }
+
+/* Séance du jour */
+#home-left { width: 58rem; margin-right: 6rem; display: flex; flex-direction: column; }
+#home h1 { font-size: 13.5rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
+#home-sub { font-size: 4.7rem; margin-top: 3.5rem; line-height: 1.3; }
+#week { display: flex; margin: auto 0 5rem; }
+#week div { width: 6.6rem; margin-right: 1.9rem; text-align: center; font-size: 3.2rem; color: #a9c4b2; }
+#week i { display: block; height: 6.6rem; border-radius: 50%; background: #244636; margin-bottom: 1.4rem; }
+#week .today i { background: none; border: .8rem solid #c6f78a; }
+#week .today { color: #fff; }
+#home .go { width: 100%; }
+#list { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; }
+.ex { display: flex; align-items: center; height: 16.4rem; width: 100%; background: #1a3a2c; border-radius: 3rem; text-align: left; overflow: hidden; }
+.pic { width: 19rem; height: 100%; background: #8fcf9d; margin-right: 3.5rem; flex: none; overflow: hidden; }
+.pic img { display: block; margin: 1rem auto 0; height: 24rem; }
+.ex b { display: block; font-size: 5rem; font-weight: 700; }
+.ex span { font-size: 3.8rem; font-weight: 500; }
+.ex .kg { font-size: 6.4rem; font-weight: 800; margin: 0 3.5rem 0 2rem; }
+.kg small { font-size: 3.6rem; font-weight: 700; margin-left: .8rem; }
+
+/* Exercice */
+#train { padding: 0; }
+#art { flex: none; width: 76rem; background: #8fcf9d; color: #10291f; position: relative; }
+#art img { position: absolute; bottom: 14rem; }
+#art img.low { bottom: 21rem; }
+#art-foot { position: absolute; left: 5rem; right: 5rem; bottom: 4.5rem; font-size: 4.6rem; display: flex; align-items: center; }
+#art-foot i { width: 4rem; height: 4rem; border-radius: 50%; background: #ff6a2b; margin-right: 1.8rem; }
+#quit { position: absolute; top: 3rem; left: 3rem; width: 11rem; height: 11rem; border-radius: 50%; background: #10291f; color: #fff; }
+#quit svg { width: 5rem; margin: auto; }
+#panel { flex: 1 1 0; padding: 5rem 5rem 5rem 5.5rem; display: flex; flex-direction: column; }
+#steps { display: flex; }
+#steps i { flex: 1 1 0; height: 1.4rem; border-radius: 1rem; background: #244636; margin-right: 1.4rem; }
+#steps i:last-child { margin: 0; }
+#steps .full { background: #c6f78a; }
+#steps .now { background: #fff; }
+#name { font-size: 8.2rem; font-weight: 900; letter-spacing: -.02em; margin-top: 3.6rem; white-space: nowrap; }
+#last { font-size: 4.2rem; font-weight: 500; margin-top: 1.4rem; }
+#sets { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; }
+.set { display: flex; align-items: center; width: 100%; height: 12rem; border-radius: 3rem; padding: 0 2.4rem; font-size: 5.6rem; background: #1a3a2c; margin: 1rem 0; text-align: left; }
+.set .n { width: 7.5rem; height: 7.5rem; border-radius: 50%; border: .7rem solid #3a6150; margin-right: 3rem; display: flex; align-items: center; justify-content: center; font-size: 4.2rem; flex: none; }
+.set.done { background: #c6f78a; color: #10291f; }
+.set.done .n { background: #10291f; border-color: #10291f; color: #c6f78a; }
+.set.done svg { width: 4.4rem; }
+.now-set { background: #244636; border-radius: 3rem; padding: 2.2rem 2.4rem 2.4rem; margin: 1rem 0; }
+.now-set p { font-size: 4rem; color: #c6f78a; }
+.now-set > div { display: flex; margin-top: 1.6rem; }
+.dial { flex: 1 1 0; display: flex; align-items: center; justify-content: space-between; }
+.dial + .dial { margin-left: 3rem; }
+.dial button { width: 9.4rem; height: 9.4rem; border-radius: 50%; background: #10291f; flex: none; }
+.dial button svg { width: 4.2rem; margin: auto; }
+.dial strong { font-size: 8.4rem; font-weight: 900; text-align: center; line-height: .9; }
+.dial small { display: block; font-size: 3.2rem; font-weight: 500; margin-top: .8rem; }
+#panel .go { flex: none; }
+
+#open-how { background: #10291f; color: #fff; border-radius: 5rem; height: 10rem; padding: 0 4rem; font-size: 4.4rem; margin-right: -1rem; }
+.pic.wide img { height: 15rem; margin: .8rem 0 0 .6rem; }
+.ex .kg.word { font-size: 4.8rem; }
+.dial em { font-style: normal; font-size: 4.2rem; line-height: 2; display: block; height: 7.56rem; }
+
+/* Le geste : les deux positions alternent */
+#how { padding: 0; }
+#how-art { flex: none; width: 76rem; background: #8fcf9d; position: relative; }
+#how-art img { position: absolute; left: 1.5rem; top: 14rem; width: 73rem; }
+#how1, .end #how0 { visibility: hidden; }
+.end #how1 { visibility: visible; }
+#how-label { position: absolute; left: 5rem; right: 5rem; bottom: 4.5rem; display: flex; background: #7cbc8b; border-radius: 5rem; color: #10291f; font-size: 4.6rem; }
+#how-label span { flex: 1 1 0; text-align: center; padding: 2rem 0; border-radius: 5rem; }
+#how-art:not(.end) span:first-child, .end span:last-child { background: #10291f; color: #fff; }
+#how-text { flex: 1 1 0; padding: 5rem 5rem 5rem 5.5rem; display: flex; flex-direction: column; }
+#how-name { font-size: 7.4rem; font-weight: 900; letter-spacing: -.02em; }
+#how-steps { list-style: none; margin-top: 3.4rem; }
+#how-steps li { display: flex; font-size: 4rem; font-weight: 500; line-height: 1.22; margin-bottom: 1.6rem; }
+#how-steps i { flex: none; width: 6rem; height: 6rem; line-height: 6rem; border-radius: 50%; background: #c6f78a; color: #10291f; font-style: normal; font-weight: 800; font-size: 3.6rem; text-align: center; margin-right: 2.4rem; }
+#how-avoid { font-size: 3.7rem; font-weight: 500; line-height: 1.35; color: #ffb08c; }
+#how-avoid b { color: #ff8a55; }
+#how .go { margin-top: auto; flex: none; }
+
+/* Repos : la couleur avance de gauche à droite avec le temps */
+#rest { padding: 0; }
+.layer { position: absolute; top: 0; left: 0; width: 160rem; height: 100rem; text-align: center; padding-top: 6rem; }
+.layer p { font-size: 6.4rem; }
+.layer .time { font-size: 49rem; font-weight: 900; line-height: 1; letter-spacing: -.04em; margin-top: 1rem; }
+.layer .next { margin-top: 1rem; }
+#fill { position: absolute; top: 0; left: 0; bottom: 0; width: 0; overflow: hidden; background: #c6f78a; color: #10291f; }
+#rest-buttons { position: absolute; left: 5rem; right: 5rem; bottom: 5rem; display: flex; }
+#rest-buttons button { flex: 1 1 0; background: #10291f; color: #fff; border: .6rem solid #c6f78a; }
+#rest-buttons button + button { margin-left: 4rem; }
+
+/* Bilan */
+#end-left { width: 58rem; margin-right: 4rem; display: flex; flex-direction: column; }
+#end h1 { font-size: 9rem; font-weight: 900; letter-spacing: -.02em; }
+#total { font-size: 23rem; font-weight: 900; line-height: .95; letter-spacing: -.05em; margin-top: 8rem; }
+#total-note { font-size: 5rem; line-height: 1.3; margin-top: 1.5rem; }
+#end .go { margin-top: auto; }
+#moves { flex: 1 1 0; display: flex; flex-direction: column; justify-content: space-between; }
+#moves b { font-size: 4.7rem; white-space: nowrap; }
+#moves .pic { margin-right: 3rem; }
+#moves .up { background: #c6f78a; color: #10291f; border-radius: 5rem; padding: 1rem 2.6rem; font-size: 4.6rem; margin-right: 3rem; font-weight: 800; }
+#moves .same { color: #a9c4b2; font-size: 4.2rem; margin-right: 3.5rem; font-weight: 500; }
+#note { position: absolute; left: 5rem; bottom: 1.2rem; font-size: 2.2rem; font-weight: 500; color: #7f9c8b; }
+
+/* Version tablette */
+#home-sub { margin-top: 2.5rem; }
+#easy { font-size: 3.5rem; font-weight: 500; line-height: 1.25; margin-top: 2rem; }
+#week { margin: auto 0 3rem; }
+#week div { width: 9rem; margin-right: 3.2rem; font-size: 3rem; }
+#week div:last-child { margin: 0; }
+#week i, #weeks i { display: block; width: 6rem; height: 6rem; border-radius: 50%; background: #244636; margin: 0 auto 1rem; }
+#week .today i { background: #244636; border: 0; }
+#week i.full, #week .today i.full, #weeks i.full { background: #c6f78a; }
+.pair-buttons { display: flex; margin-top: 2rem; }
+.pair-buttons .soft { flex: 1 1 0; height: 11.5rem; font-size: 3.5rem; white-space: nowrap; }
+.pair-buttons button + button { margin-left: 2rem; }
+.pair-buttons button[style*=none] + button, #rest-buttons button[style*=none] + button { margin-left: 0; }
+#home h1 { font-size: 13rem; }
+#list .ex, #moves .ex { height: 11.7rem; border-radius: 2.4rem; }
+#list .pic, #moves .pic { width: 13rem; margin-right: 3rem; }
+#list .ex b { font-size: 4.5rem; white-space: nowrap; }
+#list .ex span, #moves .ex span { font-size: 3.5rem; }
+#list .ex .kg { font-size: 5.6rem; }
+#list .kg small { font-size: 3.2rem; }
+#list .finished { background: #244636; }
+.ok { width: 7rem; height: 7rem; border-radius: 50%; background: #c6f78a; color: #10291f; margin-right: 3rem; padding: 1.5rem; flex: none; }
+.pic img { height: 12.4rem; margin: .6rem auto 0; }
+.pic.two img { height: 17rem; margin-top: .8rem; }
+
+.pics { position: absolute; top: 15rem; left: 3rem; right: 3rem; height: 68rem; display: flex; align-items: flex-end; justify-content: center; }
+#art .pics img, #how-art .pics img { position: static; width: auto; height: 62rem; visibility: visible; }
+.pics.pair img + img { margin-left: 2rem; }
+#art .pics:not(.pair), #how-art .pics:not(.pair) { left: 0; right: 0; top: 17rem; height: 64rem; }
+#art-foot { z-index: 1; font-size: 3.9rem; }
+#muscle { margin-right: 2rem; }
+#last { line-height: 1.3; }
+.dial small { font-size: 2.8rem; white-space: nowrap; }
+#last { font-size: 3.9rem; }
+.layer .discs { font-size: 4.8rem; font-weight: 500; margin-top: 1.6rem; }
+.layer { padding-top: 4rem; }
+.now-set p { display: flex; justify-content: space-between; }
+.plates { color: #fff; font-weight: 500; }
+#sets.many .set { height: 9rem; font-size: 4.8rem; margin: .6rem 0; }
+#sets.many .set .n { width: 6rem; height: 6rem; font-size: 3.4rem; }
+#sets.many .set.done svg { width: 3.4rem; }
+#sets.four .set { height: 7.6rem; }
+#sets.many .now-set { margin: .6rem 0; padding: 1.4rem 2.4rem 1.6rem; }
+
+#how-art .pics { top: 12rem; }
+#how-text dl { margin-top: 2rem; }
+#how-text dt { font-size: 3.5rem; color: #c6f78a; }
+#how-text dd { font-size: 3.7rem; font-weight: 500; line-height: 1.2; margin: .3rem 0 1.5rem; }
+#how-text .avoid { color: #ff8a55; }
+#demo { display: flex; align-items: center; margin-top: auto; }
+#qr { flex: none; width: 17rem; height: 17rem; background: #fff; border-radius: 1.6rem; overflow: hidden; margin-right: 3rem; }
+#demo p { font-size: 3.6rem; font-weight: 500; line-height: 1.25; }
+#how .go { margin-top: 2.2rem; height: 11rem; }
+#how-text { padding-top: 4rem; }
+#stop { font-size: 3.4rem; font-weight: 500; line-height: 1.25; position: absolute; left: 5rem; right: 5rem; bottom: 4rem; color: #10291f; text-align: center; }
+
+#moves b { font-size: 4.2rem; }
+#moves .up { font-size: 4rem; padding: .8rem 2.2rem; margin-right: 2.4rem; }
+#end h1 { line-height: 1.05; }
+#total { margin-top: 4rem; font-size: 21rem; }
+#total-note { font-size: 4.6rem; }
+#end .pair-buttons { margin-top: auto; }
+#end .pair-buttons .soft { height: 15rem; }
+
+#history { flex-direction: column; }
+#history-top { display: flex; align-items: center; justify-content: space-between; flex: none; }
+#history h1 { font-size: 9rem; font-weight: 900; letter-spacing: -.02em; }
+#back { width: 40rem; height: 12rem; }
+#history-body { flex: 1 1 auto; min-height: 0; display: flex; margin-top: 4rem; }
+#weeks { flex: none; width: 66rem; margin-right: 6rem; }
+#weeks div { display: flex; align-items: center; justify-content: space-between; height: 9.2rem; font-size: 4.2rem; font-weight: 500; }
+#weeks b { display: flex; }
+#weeks i { margin: 0 0 0 1.6rem; }
+#past { flex: 1 1 0; overflow-y: auto; }
+#past .ex { height: 13rem; margin-bottom: 2rem; }
+#past b { font-size: 4.6rem; }
+#past .ex .dim { font-size: 3.6rem; }
+#past .ex .kg { font-size: 5rem; }
+#past p { font-size: 4.4rem; font-weight: 500; }
+.letter { flex: none; width: 8rem; height: 8rem; line-height: 8rem; border-radius: 50%; background: #c6f78a; color: #10291f; text-align: center; margin: 0 3rem; font-weight: 900; }
+#past .letter { font-size: 5rem; }
+#warning { display: none; position: absolute; left: 0; right: 0; bottom: 0; padding: 1.2rem; text-align: center; font-size: 3.4rem; background: #ff6a2b; color: #10291f; z-index: 9; }
+
+#drawings { position: absolute; left: 5rem; bottom: 1.2rem; font-size: 2.2rem; color: #a9c4b3; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="view" id="home">
+    <div id="home-left">
+      <h1 id="home-title"></h1>
+      <div id="home-sub" class="dim"></div>
+      <div id="easy">Les deux premières semaines, une série de moins par exercice.</div>
+      <div id="week"></div>
+      <button class="go" id="start"></button>
+      <div class="pair-buttons"><button class="soft" id="swap"></button><button class="soft" id="to-history">Historique</button><button class="soft" id="leave">Quitter</button></div>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="view" id="train">
+    <div id="art">
+      <div id="art-pics"></div>
+      <button id="quit" aria-label="Retour à la séance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <div id="art-foot"><i></i><span id="muscle" class="grow"></span><button id="open-how">Le geste</button></div>
+    </div>
+    <div id="panel">
+      <div id="steps"></div>
+      <div id="name"></div>
+      <div id="last" class="dim"></div>
+      <div id="sets"></div>
+      <button class="go" id="done"></button>
+    </div>
+  </div>
+
+  <div class="view" id="how">
+    <div id="how-art"><div id="how-pics"></div><div id="stop">Douleur vive ou articulaire :<br>arrêtez l’exercice.</div></div>
+    <div id="how-text">
+      <div id="how-name"></div>
+      <dl><dt>Départ</dt><dd id="how-start"></dd><dt>Mouvement</dt><dd id="how-move"></dd><dt class="avoid">À éviter</dt><dd id="how-avoid"></dd></dl>
+      <div id="demo"><div id="qr"></div><p>La démonstration Fitwill, à ouvrir avec votre téléphone.</p></div>
+      <button class="go" id="close-how">C’est compris</button>
+    </div>
+  </div>
+
+  <div class="view" id="rest">
+    <div class="layer"><p class="rest-title"></p><div class="time num"></div><p class="next"></p><p class="discs"></p></div>
+    <div id="fill"><div class="layer"><p class="rest-title"></p><div class="time num"></div><p class="next"></p><p class="discs"></p></div></div>
+    <div id="rest-buttons"><button class="soft" id="more">+ 15 s</button><button class="soft" id="skip"></button></div>
+  </div>
+
+  <div class="view" id="end">
+    <div id="end-left">
+      <h1 id="end-title"></h1>
+      <div id="total" class="lime num"></div>
+      <div id="total-note"></div>
+      <div class="pair-buttons"><button class="soft" id="remove"></button><button class="go grow" id="again">Fermer</button></div>
+    </div>
+    <div id="moves"></div>
+  </div>
+
+  <div class="view" id="history">
+    <div id="history-top"><h1>Historique</h1><button class="soft" id="back">Retour</button></div>
+    <p id="drawings">Dessins : Everkinetic et cshep442, via wger.de, licence CC BY-SA, modifiés</p>
+    <div id="history-body"><div id="weeks"></div><div id="past"></div></div>
+  </div>
+  <div id="warning">La tablette refuse d’enregistrer la séance.</div>
+</div>
+<script>
+(function () {
+  // Séances d'Alex. load : pair = deux haltères, one = un seul, none = poids du corps, time = durée tenue.
+  // qr : code du lien Fitwill, une ligne de modules par nombre hexadécimal.
+  var PLAN = {
+    A: [
+      {"id": "gobelet", "name": "Squat gobelet", "muscle": "Cuisses et fessiers", "sets": 3, "lo": 10, "hi": 15, "side": "", "load": "one", "start": 10, "rest": 90, "img": ["quads"], "from": "Pieds à largeur d’épaules, haltère vertical contre la poitrine.", "move": "Asseyez vous entre les jambes, puis poussez dans tout le pied pour remonter.", "avoid": "Talons qui décollent, genoux qui rentrent, dos qui s’arrondit.", "qr": ["fe32d93f8", "826186208", "bae31cae8", "bab041ae8", "baeb912e8", "828466a08", "feaaaabf8", "00a2ac000", "be0e63be0", "dd0cb9378", "4f0fee4a0", "8ccc1f4f0", "72a35acc0", "c10559278", "8eedce750", "4c4c8c620", "724c405c8", "3042b5378", "6a4b22fa0", "a15c065f8", "dff142dd8", "fc0419268", "aefb02c90", "a4cf8dab8", "9a33dafc8", "00f2998a8", "fe2f83aa0", "828b878f0", "ba83c2fd0", "ba92fdcb8", "baf1a4320", "821b360a0", "fee54bb10"], "link": "https://fitwill.app/fr/exercise/1760/dumbbell-goblet-squat/"},
+      {"id": "sol", "name": "Développé au sol", "muscle": "Pectoraux et triceps", "sets": 4, "lo": 8, "hi": 12, "side": "", "load": "pair", "start": 8, "rest": 90, "img": ["chest"], "from": "Allongé sur le dos, genoux fléchis, coudes à environ 45 degrés du corps.", "move": "Poussez les haltères vers le plafond, puis redescendez jusqu’à poser doucement les bras au sol.", "avoid": "Faire rebondir les coudes ou les écarter à angle droit.", "qr": ["fe462b4bf8", "8227947a08", "ba92bc0ae8", "ba8a7b62e8", "bad11542e8", "82faac7208", "feaaaaabf8", "00c61c3800", "be322ae3e0", "f47987a830", "2e5c6e97d8", "e818a63948", "e34a6ae6f8", "30a0d72900", "92574855d8", "7d347d1f88", "32699346b0", "d5416d0930", "03a7b01098", "cd713d8f88", "5a0772f6e0", "a566b5ec40", "cb0baebdd8", "e5e18fb598", "06f02266b8", "b145c70920", "aa4a481f58", "84da9e1a98", "9790524fa0", "00acfd18c0", "fe07c8cab8", "82dff728c0", "baf582ffa8", "badd334ee8", "baa18ce418", "823f36bc88", "fec1cbf0f8"], "link": "https://fitwill.app/fr/exercise/7428/dumbbell-lying-on-floor-chest-press/"},
+      {"id": "rowing1", "name": "Rowing à un bras", "muscle": "Dos", "sets": 3, "lo": 10, "hi": 12, "side": "par côté", "load": "one", "start": 10, "rest": 90, "img": ["back"], "from": "Une main en appui sur une chaise stable ou un meuble bas, dos plat, bras tendu.", "move": "Tirez le coude vers la hanche, puis redescendez lentement.", "avoid": "Tourner le buste ou hausser l’épaule.", "qr": ["fe1b01c3f8", "8224ec7208", "ba96051ae8", "ba8d6a72e8", "ba8bd142e8", "8291c23208", "feaaaaabf8", "00d7763800", "be2f846be0", "09096d0d30", "3ad5b61758", "298f1f2848", "cf5d7be6f8", "a426936900", "fe972a73d8", "94ae193988", "b3cd3fe6b0", "74b1852930", "da12689918", "c098859f88", "231462f6e0", "586af5ac40", "cbb1ccfdd8", "6dafef9798", "5af88462b8", "b5ef6f0820", "8a07d01738", "ad671e0308", "a72b535ff8", "00aab918c0", "fe0faaaab8", "82f99128c0", "babb2effa8", "bacb81eea8", "babc0ce478", "8268a7bc88", "fef4cae6f8"], "link": "https://fitwill.app/fr/exercise/2393/dumbbell-one-arm-bent-over-row/"},
+      {"id": "pompes", "name": "Pompes", "muscle": "Pectoraux et triceps", "sets": 3, "lo": 0, "hi": 0, "side": "", "load": "none", "start": 0, "rest": 90, "img": ["chest"], "from": "Mains un peu plus larges que les épaules, corps droit de la tête aux talons.", "move": "Descendez la poitrine près du sol, coudes vers l’arrière, puis poussez.", "avoid": "Le bassin qui s’affaisse. Trop difficile ? Posez les mains sur un support stable et surélevé.", "qr": ["fe2a993f8", "8209a2208", "bafb1eae8", "ba8825ae8", "baeb89ae8", "82dc76a08", "feaaaabf8", "0082bc800", "be5e72be0", "e5c4f9378", "0ac7ca4a0", "8924794e0", "9bc39e4c0", "88a561678", "172dce710", "492d04720", "3a7d405c8", "ccb0b5378", "8ebf249a0", "ecd0067f8", "4349244d8", "99958b268", "aa9c12490", "ad509c2b0", "8a2adbfd8", "00d0d98a8", "fe31c3aa0", "82a5e18f0", "baeb8efd0", "baf365ce8", "bacbac360", "8227262a0", "fe8b4a910"], "link": "https://fitwill.app/fr/exercise/0665/push-up/"},
+      {"id": "alterne", "name": "Curl alterné", "muscle": "Biceps", "sets": 3, "lo": 8, "hi": 12, "side": "par bras", "load": "pair", "start": 6, "rest": 60, "img": ["curl0", "curl1"], "from": "Debout, bras tendus, coudes près du corps.", "move": "Montez un haltère en tournant la paume vers le haut, redescendez jusqu’à tendre le bras, puis changez de côté.", "avoid": "Balancer le buste ou avancer le coude.", "qr": ["fea35aa3f8", "82ea108a08", "baca165ae8", "ba61e55ae8", "bad49822e8", "827c854a08", "feaaaaabf8", "00536a4800", "9ff916acb8", "9cf4e331d0", "5a5bffb248", "317af8bc38", "7ba3a19b48", "d0558f58c0", "0bb3b87cf8", "21bf970168", "5e25764320", "a0f8423540", "2eeed374a8", "4113b86ec8", "c32ef0afc0", "55637b94a0", "f35385bf48", "70d6288be8", "36965f0b08", "c08a735480", "f6dd425738", "8caa91a3e8", "93bf1b7fe8", "00ff7e08b0", "fea171aa88", "82908d5880", "baedbc9f88", "baa80f7648", "ba524540c8", "82736122f8", "fecc108f08"], "link": "https://fitwill.app/fr/exercise/2584/dumbbell-alternate-biceps-curl/"},
+      {"id": "concentre", "name": "Curl concentré", "muscle": "Biceps", "sets": 2, "lo": 10, "hi": 15, "side": "par bras", "load": "one", "start": 6, "rest": 60, "img": ["biceps"], "from": "Assis sur une chaise, coude calé contre l’intérieur de la cuisse.", "move": "Montez l’haltère vers l’épaule, contractez une seconde, puis redescendez lentement.", "avoid": "Décoller le bras de la cuisse.", "qr": ["fe3a2acbf8", "824b747a08", "bac73c8ae8", "baee7a62e8", "bacb1142e8", "82aca27208", "feaaaaabf8", "00ee001800", "be632ec3e0", "083dc40930", "fed02f9f58", "289c873148", "ab926be6f8", "4d84d76900", "5eff4c35d8", "85a87f3988", "df0195e6b0", "64572e8d30", "2e39d01198", "a9f71d1e08", "0b1373f6e0", "3862b1ac40", "de79aadfd8", "c8e589b398", "f7c02eeeb8", "c1c5c5ad40", "b232489eb8", "a45e861398", "8382435fe8", "00a2fd18c0", "fe27ccaab8", "82a3f728c0", "badd84ffa8", "baa92b6ea8", "ba9d94e438", "82333fba88", "fec7dae0f8"], "link": "https://fitwill.app/fr/exercise/0297/dumbbell-concentration-curl/"},
+      {"id": "planche", "name": "Planche", "muscle": "Abdominaux", "sets": 2, "lo": 30, "hi": 45, "side": "", "load": "time", "start": 0, "rest": 60, "img": ["abs"], "from": "Coudes sous les épaules, corps droit.", "move": "Serrez les fessiers et le ventre, puis respirez normalement.", "avoid": "Le bas du dos qui se creuse. Arrêtez la série dès que la position se dégrade.", "qr": ["feaa993f8", "82c2cba08", "ba4eaa2e8", "ba9823ae8", "ba70e4ae8", "8221c0208", "feaaaabf8", "00d1d1000", "b723c4258", "e914fd378", "83eca1bc8", "ed99c9f50", "923b9a4c0", "9dba0c910", "6abc78a00", "295104620", "ce6c2cea0", "b04f07ec8", "561722fa0", "89b769c90", "162c94068", "f57f89a68", "1aeb7f7f8", "603d2af00", "8e0edafc0", "00bdb48c0", "feda77a90", "82bde78f0", "ba64edfb8", "bae6d3108", "ba93ac340", "827452dc8", "feb6ed6a0"], "link": "https://fitwill.app/fr/exercise/0463/front-plank/"}
+    ],
+    B: [
+      {"id": "roumain", "name": "Soulevé de terre roumain", "muscle": "Arrière des cuisses et fessiers", "sets": 3, "lo": 10, "hi": 15, "side": "", "load": "pair", "start": 10, "rest": 90, "img": ["hams"], "from": "Debout, haltères devant les cuisses, genoux légèrement fléchis.", "move": "Reculez les hanches en gardant les haltères près des jambes, jusqu’à sentir l’étirement, puis remontez.", "avoid": "Arrondir le dos ou chercher à toucher le sol.", "qr": ["feeddb23f8", "82b2718a08", "baaa375ae8", "ba7ee54ae8", "baae1c22e8", "8254832a08", "feaaaaabf8", "001dea6800", "9fcd162cb8", "2124a0b1d0", "ef31bf3a48", "31aaf9a5b8", "5fd1a19b48", "21b18f18c0", "5aa5b878f8", "0911972768", "de4d76c220", "108c431540", "e37ab2fca8", "089db96fc8", "a7c8f1bf80", "099d7bd4a0", "b70785bf48", "5db628abe8", "0a2e5f8b08", "c52472f880", "c367425658", "ac9a912368", "8aab1a6ff8", "00ed7e08b0", "febd718a88", "82868d7880", "ba95bcbf88", "bab00fd648", "ba6645c0a8", "82736120f8", "feac119d48"], "link": "https://fitwill.app/fr/exercise/2222/dumbbell-romanian-deadlift/"},
+      {"id": "pompes2", "name": "Pompes, pieds surélevés", "muscle": "Haut des pectoraux", "sets": 3, "lo": 0, "hi": 0, "side": "", "load": "none", "start": 0, "rest": 90, "img": ["chest"], "from": "Mains au sol, pieds sur une marche ou un support bas et stable.", "move": "Descendez la poitrine vers le sol, puis poussez sans casser l’alignement.", "avoid": "Le bassin qui tombe. Trop difficile ? Revenez aux pompes classiques.", "qr": ["fe62d93f8", "8209c6208", "ba831eae8", "baf023ae8", "baebb3ae8", "828c66208", "feaaaabf8", "00faa4000", "be3662be0", "b47cfd378", "e7dfcc4a0", "54647d4e0", "4ebb9adc0", "a1f57b238", "478dcef10", "c9830d620", "4753415c8", "c984b5378", "c2a1269a0", "6cd0067f8", "e29f2add8", "d54f9b208", "be340a4b0", "80f88cab0", "968cdbfd0", "00dadd8a8", "fe07c1aa0", "82f7e78f0", "bafd82fd0", "bae975cb8", "bab5a4320", "8239266a0", "fe955b910"], "link": "https://fitwill.app/fr/exercise/0280/decline-push-up/"},
+      {"id": "ecarte", "name": "Écarté au sol", "muscle": "Pectoraux", "sets": 3, "lo": 10, "hi": 15, "side": "", "load": "pair", "start": 4, "rest": 90, "img": ["chest"], "from": "Allongé, haltères légers au dessus de la poitrine, paumes face à face.", "move": "Ouvrez les bras en arc jusqu’à toucher doucement le sol, puis refermez.", "avoid": "Tendre complètement les coudes ou choisir la même charge qu’au développé.", "qr": ["fe5e993f8", "8227c6208", "ba853cae8", "baf2c1ae8", "bae9392e8", "82d5eea08", "feaaaabf8", "00932c000", "be6f73be0", "6c30f9378", "7ad18e4a0", "1d223f4e0", "c23152cd0", "c82fd1238", "ea4846770", "61ae94620", "d708405c8", "91fef5378", "9f1f22fa0", "6d30045f8", "1ed1eadd8", "fcdf39268", "bbdb8acb0", "85d11daa0", "ba17dafc8", "00c4d98a8", "fe57c7aa0", "829d858f0", "badd22fd0", "bab1fdc98", "baf62c360", "823abe0a0", "fe9a5bb10"], "link": "https://fitwill.app/fr/exercise/4149/dumbbell-floor-fly/"},
+      {"id": "rowing2", "name": "Rowing buste penché", "muscle": "Dos", "sets": 3, "lo": 10, "hi": 12, "side": "", "load": "pair", "start": 8, "rest": 90, "img": ["bent0", "bent1"], "from": "Hanches reculées, buste penché, dos plat, bras tendus.", "move": "Tirez les coudes vers les hanches et serrez les omoplates.", "avoid": "Se redresser à chaque répétition.", "qr": ["fe56993f8", "8257c6208", "bae53cae8", "bafa49ae8", "baa1392e8", "828deea08", "feaaaabf8", "00e2bc000", "be0673be0", "3158b9378", "22798e4a0", "3df21f4e0", "5ed152cc0", "712259238", "0f9dce710", "91f48c620", "ebfd505c8", "b958b5378", "038d60fa0", "f0ac245f8", "7385e2dd8", "e95cb1208", "8bd782cf0", "9cf08daa0", "a294cafd8", "00bcdd8a8", "fe2387aa0", "82b3878f0", "baff4afd0", "bae0ddcb8", "bac924340", "822c3e0a0", "fed55bb10"], "link": "https://fitwill.app/fr/exercise/0293/dumbbell-bent-over-row/"},
+      {"id": "epaules", "name": "Développé épaules", "muscle": "Épaules et triceps", "sets": 3, "lo": 8, "hi": 12, "side": "", "load": "pair", "start": 6, "rest": 90, "img": ["shoulder"], "from": "Debout, haltères à hauteur d’épaules, ventre et fessiers serrés.", "move": "Poussez au dessus de la tête, puis redescendez aux épaules.", "avoid": "Cambrer le bas du dos.", "qr": ["fe75036bf8", "82528c7a08", "baea241ae8", "bace6a72e8", "ba9d5502e8", "82fa405208", "feaaaaabf8", "00e2661800", "be2982e3e0", "b13b2f0930", "0775f69658", "01ab3fa948", "5e097af6f8", "f40a976900", "3e772811d8", "91f61f1f88", "a24d396eb0", "007d850930", "d69e489898", "a8eea48f88", "8fe062e6a0", "3406f1ac40", "2a35cabdd8", "58fdefb198", "d2868466b8", "b42b6d0940", "871fd01f38", "b15d1e1a00", "aa0f534fb8", "00ccb918c0", "fe39aa8ab8", "82c39128c0", "bafb2effa8", "ba8b81ce88", "bac80ce458", "827aa63e88", "fee6caf4f8"], "link": "https://fitwill.app/fr/exercise/0426/dumbbell-standing-overhead-press/"},
+      {"id": "marteau", "name": "Curl marteau", "muscle": "Biceps et avant bras", "sets": 3, "lo": 8, "hi": 12, "side": "", "load": "pair", "start": 6, "rest": 60, "img": ["ham0", "ham1"], "from": "Debout, paumes face à face.", "move": "Montez les haltères sans tourner les poignets, puis redescendez lentement.", "avoid": "L’élan du buste.", "qr": ["fec6d93f8", "829ceba08", "ba08aa2e8", "ba92c1ae8", "ba7a5cae8", "820850208", "feaaaabf8", "00e859800", "b702d5258", "7998b9378", "da4283fc8", "c56fa9958", "6f615acc0", "6838b4950", "cf27f8aa0", "a0c48c620", "3bc52dea0", "fc7907ec8", "179704fa0", "e07769e90", "a65ef4068", "a50d19228", "1f18e77b8", "55b73b718", "82eadafc8", "00c7f08c0", "feb853a90", "82efa78f0", "ba4c2ffb8", "bab1cb128", "ba9b2c360", "822ac3bc8", "fe9fed6a0"], "link": "https://fitwill.app/fr/exercise/2239/dumbbell-hammer-curl/"},
+      {"id": "lent", "name": "Curl lent", "muscle": "Biceps", "sets": 2, "lo": 8, "hi": 10, "side": "", "load": "pair", "start": 4, "rest": 60, "img": ["curl0", "curl1"], "from": "Debout, paumes vers l’avant, coudes près du corps.", "move": "Montez normalement, puis descendez en trois à quatre secondes. La vidéo montre le curl classique : seule la descente change.", "avoid": "Une charge trop lourde, qui empêche de freiner la descente.", "qr": ["fe3d28cbf8", "8230147a08", "bad53d02e8", "ba8f7b72e8", "ba8a1102e8", "82f2223208", "feaaaaabf8", "00b8003800", "be642ee3e0", "39a585a930", "6b8a2e9e58", "95ba863148", "c2dc6be6f8", "ed58d72900", "f3ed4c11d8", "88247f1f88", "ae6395e6b0", "0ced2f2930", "9f13d09098", "e5333d8788", "37bd72f6a0", "49eeb1ac40", "3311aaddd8", "08fd89b198", "22d02e46b8", "e1bdc50940", "be88481f38", "ac0c861a10", "9fea424fa8", "0088fd58c0", "fe6fccaab8", "82ddf728c0", "baf5847fa8", "bad32b4e88", "bac5946458", "82553fbe88", "fef9daf4f8"], "link": "https://fitwill.app/fr/exercise/0416/dumbbell-standing-biceps-curl/"}
+    ]
+  };
+
+  // Matériel : kit de 20 kg. Disques disponibles pour UN haltère, par côté, selon qu'on en monte deux ou un.
+  var BAR = 2;
+  var SIDE = { pair: [2, 1, 1], one: [2, 2, 1, 1, 1, 1] };
+  var STEP = 2;
+  var GOAL = 2;                       // séances par semaine
+  var DAY = 86400000;
+  var EASY_DAYS = 14;                 // une série de moins pendant les deux premières semaines
+  var RESUME = 6 * 3600000;           // au-delà, une séance commencée est rangée dans l'historique
+  var IDLE = 15 * 60000;              // sans toucher, retour à l'écran mural
+  var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var MONTHS = ['janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
+
+  var log = read('coach_log') || [];  // [{ at, end, s, ex: { id: { n, sets: [[kg, répétitions]] } } }]
+  var session = null;                 // séance en cours, même forme, avec plan
+  var letter = 'A', cur = 0, timer = null, view = '', shownAt = 0, lastTouch = Date.now(), failed = false;
+
+  function $(id) { return document.getElementById(id); }
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function write(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); failed = false; } catch (e) { failed = true; }
+    $('warning').style.display = failed ? 'block' : 'none';
+  }
+  function day(ms) { var d = new Date(ms); return DAYS[d.getDay()] + ' ' + (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MONTHS[d.getMonth()]; }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function monday(ms) { var d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7).getTime(); }
+  function weighted(e) { return e.load === 'pair' || e.load === 'one'; }
+  function max(e) { return BAR + 2 * SIDE[e.load].reduce(function (a, b) { return a + b; }, 0); }
+  function unit(e, v) { return e.load === 'time' ? v + ' s' : v; }
+  function range(e) { return e.hi ? e.lo + ' à ' + unit(e, e.hi) + (e.side ? ' ' + e.side : '') : ''; }
+
+  /* Disques de chaque côté, du plus lourd au plus léger */
+  function plates(e, kg) {
+    var left = (kg - BAR) / 2, out = [];
+    SIDE[e.load].forEach(function (p) { if (p <= left) { out.push(p); left -= p; } });
+    return out.length ? out.join(' + ') + ' kg de chaque côté' : 'barre seule';
+  }
+
+  /* ---------- Dernière performance et proposition ---------- */
+
+  function lastOf(id, before) {
+    for (var i = log.length - 1; i >= 0; i--) if ((!before || log[i].at < before) && log[i].ex[id] && log[i].ex[id].sets.length) return log[i];
+    return null;
+  }
+  function describe(e, sets) {
+    var reps = sets.map(function (s) { return s[1]; }).join(', ');
+    if (e.load === 'time') return reps + ' secondes';
+    if (!weighted(e)) return reps + ' répétitions';
+    var kgs = sets.map(function (s) { return s[0]; }), lo = Math.min.apply(null, kgs), hi = Math.max.apply(null, kgs);
+    return reps + ' à ' + (lo === hi ? hi : kgs.join(', ')) + ' kg';
+  }
+  // Haut de la fourchette atteint sur toutes les séries : 2 kg de plus par haltère
+  function advise(e) {
+    var past = lastOf(e.id);
+    if (!past) return { kg: weighted(e) ? e.start : 0, reps: [], note: weighted(e) ? 'Première fois : ajustez la charge.' : '' };
+    var r = past.ex[e.id], kg = Math.min.apply(null, r.sets.map(function (s) { return s[0]; }));
+    var top = e.hi && r.sets.length >= r.n && r.sets.every(function (s) { return s[1] >= e.hi; });
+    var reps = r.sets.map(function (s) { return s[1]; });
+    if (!weighted(e) || !top) return { kg: kg, reps: reps, note: '' };
+    if (kg + STEP <= max(e)) return { kg: kg + STEP, reps: [], up: true, note: 'Objectif atteint : + ' + STEP + ' kg.' };
+    return { kg: kg, reps: reps, note: 'Charge maximale : freinez la descente.' };
+  }
+
+  /* ---------- Séance ---------- */
+
+  function easy() { return !log.length || Date.now() - log[0].at < EASY_DAYS * DAY; }
+  function create(s) {
+    var less = easy() ? 1 : 0;
+    return { at: 0, s: s, ex: {}, plan: PLAN[s].map(function (e) {
+      var a = advise(e), sets = [];
+      for (var i = 0; i < e.sets - less; i++) {
+        var reps = a.reps.length ? a.reps[Math.min(i, a.reps.length - 1)] : (e.lo || 10);
+        sets.push({ kg: a.kg, reps: reps, done: false });
+      }
+      return sets;
+    }) };
+  }
+  function exercises() { return PLAN[session.s]; }
+  function next(i) { for (var k = 0; k < session.plan[i].length; k++) if (!session.plan[i][k].done) return k; return -1; }
+  function started() { return !!session.at; }
+  function save() {
+    session.ex = {};
+    exercises().forEach(function (e, i) {
+      var done = session.plan[i].filter(function (r) { return r.done; });
+      if (done.length) session.ex[e.id] = { n: session.plan[i].length, sets: done.map(function (r) { return [r.kg, r.reps]; }) };
+    });
+    session.last = Date.now();
+    write('coach_current', session);
+  }
+  function close() {
+    var done = null;
+    if (Object.keys(session.ex).length) {
+      done = { at: session.at, end: session.last, s: session.s, ex: session.ex };
+      log.push(done);
+      write('coach_log', log);
+    }
+    try { localStorage.removeItem('coach_current'); } catch (e) {}
+    open();
+    return done;
+  }
+  // Après A vient B, quel que soit le jour
+  function open() {
+    letter = log.length && log[log.length - 1].s === 'A' ? 'B' : 'A';
+    session = create(letter);
+    cur = 0;
+  }
+  function advance() {
+    for (var k = 0; k < session.plan.length; k++) {
+      var i = (cur + k) % session.plan.length;
+      if (next(i) >= 0) { cur = i; return true; }
+    }
+    return false;
+  }
+
+  /* ---------- Affichage ---------- */
+
+  function show(id) {
+    clearInterval(timer);
+    if (view !== id) shownAt = Date.now();
+    view = id;
+    each('.view', function (v) { v.className = v.id === id ? 'view on' : 'view'; });
+  }
+  function thumb(e) { return '<span class="pic' + (e.img.length > 1 ? ' two' : '') + '"><img alt="" src="img/' + e.img[e.img.length - 1] + '.png"></span>'; }
+
+  function weeks(n) {
+    var now = monday(Date.now()), out = [];
+    for (var i = n - 1; i >= 0; i--) {
+      var d = new Date(now), from = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7 * i).getTime();
+      out.push({ from: from, count: log.filter(function (l) { return monday(l.at) === from; }).length });
+    }
+    return out;
+  }
+  function dots(count) {
+    for (var k = 0, out = ''; k < Math.max(GOAL, Math.min(count, 3)); k++) out += '<i class="' + (k < count ? 'full' : '') + '"></i>';
+    return out;
+  }
+
+  function home() {
+    var live = started();
+    $('home-title').textContent = 'Séance ' + session.s;
+    $('home-sub').innerHTML = live ? 'Séance en cours' : log.length ? 'Dernière séance :<br>' + day(log[log.length - 1].at) : 'Première séance';
+    $('easy').style.display = !live && easy() ? 'block' : 'none';
+    $('week').innerHTML = weeks(5).map(function (w, i) { return '<div class="' + (i === 4 ? 'today' : '') + '">' + dots(w.count) + '<span>' + new Date(w.from).getDate() + '/' + (new Date(w.from).getMonth() + 1) + '</span></div>'; }).join('');
+    $('start').textContent = live ? 'Reprendre' : 'Commencer';
+    $('swap').textContent = live ? 'Terminer' : 'Séance ' + (session.s === 'A' ? 'B' : 'A');
+    $('list').innerHTML = exercises().map(function (e, i) {
+      var sets = session.plan[i], n = next(i), r = sets[n < 0 ? sets.length - 1 : n], up = !live && advise(e).up;
+      return '<button class="ex' + (n < 0 ? ' finished' : '') + '" data-i="' + i + '">' + thumb(e) + '<span class="grow"><b>' + e.name + '</b><span class="dim">' +
+        sets.length + (e.hi ? ' × ' + range(e) : sets.length > 1 ? ' séries' : ' série') + (up ? ', <span class="lime">+ ' + STEP + ' kg</span>' : '') + '</span></span>' +
+        (n < 0 ? '<span class="ok">' + CHECK + '</span>' : weighted(e) ? '<span class="kg num">' + r.kg + '<small>kg</small></span>' : '') + '</button>';
+    }).join('');
+    show('home');
+  }
+
+  function dial(key, val, label) {
+    return '<div class="dial"><button data-k="' + key + '" data-d="-1" aria-label="Moins, ' + label + '"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16"/></svg></button><strong class="num">' + val + '<small>' + label + '</small></strong><button data-k="' + key + '" data-d="1" aria-label="Plus, ' + label + '"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></button></div>';
+  }
+  function train() {
+    var e = exercises()[cur], sets = session.plan[cur], s = next(cur), past = lastOf(e.id), a = advise(e);
+    picture($('art-pics'), e);
+    $('muscle').textContent = e.muscle;
+    $('name').textContent = e.name;
+    $('name').style.fontSize = e.name.length > 21 ? '5.9rem' : e.name.length > 17 ? '7rem' : '';
+    $('last').innerHTML = (past ? cap(day(past.at)) + ' : ' + describe(e, past.ex[e.id].sets) : e.hi ? 'Objectif : ' + range(e) : 'Gardez une à trois répétitions en réserve') +
+      (a.note ? '<br><span class="lime">' + a.note + '</span>' : past && e.hi ? '<br>Objectif : ' + range(e) : '');
+    $('steps').innerHTML = session.plan.map(function (_, i) { return '<i class="' + (next(i) < 0 ? 'full' : i === cur ? 'now' : '') + '"></i>'; }).join('');
+    $('sets').innerHTML = sets.map(function (r, i) {
+      var what = weighted(e) ? '<span class="grow">' + r.kg + ' kg</span><span>× ' + r.reps + '</span>' : '<span class="grow">' + r.reps + (e.load === 'time' ? ' secondes' : ' répétitions') + '</span>';
+      if (i === s) return '<div class="now-set"><p><span>Série ' + (i + 1) + '</span>' + (weighted(e) ? '<span class="plates">' + plates(e, r.kg) + '</span>' : '') + '</p><div>' +
+        (weighted(e) ? dial('kg', r.kg, e.load === 'pair' ? 'kg chacun' : 'kg') : '') + dial('reps', r.reps, e.load === 'time' ? 'secondes' : e.side || 'répétitions') + '</div></div>';
+      return '<button class="set num' + (r.done ? ' done' : '') + '" data-s="' + i + '"' + (r.done ? ' aria-label="Décocher la série ' + (i + 1) + '"' : ' disabled') + '><span class="n">' + (r.done ? CHECK : i + 1) + '</span>' + what + '</button>';
+    }).join('');
+    $('sets').className = sets.length > 3 ? 'many four' : sets.length > 2 ? 'many' : '';
+    $('done').textContent = s < 0 ? 'Continuer' : e.load === 'time' ? 'Démarrer' : 'Série ' + (s + 1) + ' faite';
+    show('train');
+  }
+  function picture(box, e) {
+    box.className = 'pics' + (e.img.length > 1 ? ' pair' : ' ' + e.img[0]);
+    box.innerHTML = e.img.map(function (n) { return '<img alt="" src="img/' + n + '.png">'; }).join('');
+  }
+
+  function how() {
+    var e = exercises()[cur];
+    picture($('how-pics'), e);
+    $('how-name').textContent = e.name;
+    $('how-name').style.fontSize = e.name.length > 21 ? '5.9rem' : '';
+    $('how-start').textContent = e.from;
+    $('how-move').textContent = e.move;
+    $('how-avoid').textContent = e.avoid;
+    $('qr').innerHTML = code(e.qr);
+    show('how');
+  }
+  function code(rows) {
+    var n = rows.length, path = '';
+    rows.forEach(function (hex, y) {
+      for (var x = 0; x < n; x++) if (parseInt(hex.charAt(x >> 2), 16) >> (3 - x % 4) & 1) path += 'M' + (x + 2) + ' ' + (y + 2) + 'h1v1h-1z';
+    });
+    return '<svg viewBox="0 0 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><path d="' + path + '"/></svg>';
+  }
+
+  /* ---------- Minuteur : repos, ou durée tenue ---------- */
+
+  var endsAt = 0, length = 0, beeped = 0, sound = null, after = null;
+  function beep(freq, time) {
+    try {
+      var o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime;
+      o.frequency.value = freq; o.connect(g); g.connect(sound.destination);
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + time);
+      o.start(t); o.stop(t + time);
+    } catch (e) {}
+  }
+  function countdown(title, caption, seconds, then, holding, discs) {
+    each('.discs', function (n) { n.textContent = discs || ''; });
+    each('.rest-title', function (n) { n.textContent = title; });
+    each('.next', function (n) { n.textContent = caption; });
+    $('more').style.display = holding ? 'none' : '';
+    $('skip').textContent = holding ? 'Arrêter' : 'Reprendre';
+    length = seconds; endsAt = Date.now() + seconds * 1000; beeped = 0; after = then;
+    show('rest'); tick(); timer = setInterval(tick, 200);
+  }
+  function tick() {
+    var left = Math.max(0, Math.min(length, (endsAt - Date.now()) / 1000)), t = Math.ceil(left);
+    each('.time', function (n) { n.textContent = Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); });
+    $('fill').style.width = 160 * (1 - left / length) + 'rem';
+    if (t <= 3 && t > 0 && beeped !== t) { beeped = t; beep(660, 0.15); }
+    if (left <= 0) { beep(990, 0.7); clearInterval(timer); after(0); }
+  }
+  function rest(seconds) {
+    var s = next(cur), r = session.plan[cur][s], e = exercises()[cur];
+    countdown('Repos', (s ? 'Série ' + (s + 1) : e.name) + ' : ' + (e.load === 'time' ? r.reps + ' secondes' : r.reps + (weighted(e) ? ' × ' + r.kg + ' kg' : ' répétitions')), seconds, train, false,
+      weighted(e) && (!s || session.plan[cur][s - 1].kg !== r.kg) ? 'Disques : ' + plates(e, r.kg) : '');
+  }
+  function hold(r) {
+    var e = exercises()[cur];
+    countdown('Préparez vous', e.name + ' : ' + r.reps + ' secondes', 5, function (left) {
+      if (left) return train();
+      countdown(e.name, 'Respirez normalement', r.reps, function (rem) {
+        r.reps = Math.max(1, r.reps - Math.ceil(rem));
+        validate(r);
+      }, true);
+    }, true);
+  }
+  function validate(r) {
+    var wait = exercises()[cur].rest;
+    if (!session.at) session.at = Date.now();
+    r.done = true;
+    save();
+    if (advance()) rest(wait); else summary(close(), true);
+  }
+
+  /* ---------- Bilan et historique ---------- */
+
+  function thousands(n) { return String(n).replace(/(\d)(\d{3})$/, '$1\u202f$2'); }
+  function volume(l) {
+    var total = 0;
+    PLAN[l.s].forEach(function (e) {
+      // Deux haltères, ou un haltère de chaque côté : la charge compte deux fois
+      if (weighted(e) && l.ex[e.id]) l.ex[e.id].sets.forEach(function (s) { total += s[0] * s[1] * (e.load === 'pair' || e.side ? 2 : 1); });
+    });
+    return total;
+  }
+  var opened = null;
+  function summary(l, fresh) {
+    if (!l) return home();
+    opened = l;
+    var total = volume(l), before = log.filter(function (x) { return x.s === l.s && x.at < l.at; }).pop(), d = before ? total - volume(before) : 0;
+    $('end-title').textContent = fresh ? 'Séance finie' : cap(day(l.at));
+    $('total').textContent = thousands(total);
+    $('total-note').innerHTML = 'kg soulevés en ' + Math.max(1, Math.round((l.end - l.at) / 60000)) + ' min' + (before ? '<br>' + (d ? thousands(Math.abs(d)) + ' kg de ' + (d > 0 ? 'plus' : 'moins') : 'Autant') + ' que la<br>dernière séance ' + l.s : '');
+    $('remove').style.display = fresh ? 'none' : '';
+    $('remove').textContent = 'Supprimer';
+    $('moves').innerHTML = PLAN[l.s].map(function (e) {
+      var r = l.ex[e.id], past = lastOf(e.id, l.at), badge = '';
+      if (r && past && weighted(e)) {
+        var up = Math.max.apply(null, r.sets.map(function (s) { return s[0]; })) - Math.max.apply(null, past.ex[e.id].sets.map(function (s) { return s[0]; }));
+        if (up > 0) badge = '<span class="up">+ ' + up + ' kg</span>';
+      }
+      return '<div class="ex">' + thumb(e) + '<span class="grow"><b>' + e.name + '</b><span class="dim">' + (r ? describe(e, r.sets) : 'Non fait') + '</span></span>' + badge + '</div>';
+    }).join('');
+    show('end');
+  }
+  function history() {
+    $('weeks').innerHTML = weeks(8).reverse().map(function (w, i) {
+      var d = new Date(w.from);
+      return '<div><span>' + (i ? 'Semaine du ' + d.getDate() + ' ' + MONTHS[d.getMonth()] : 'Cette semaine') + '</span><b>' + dots(w.count) + '</b></div>';
+    }).join('');
+    $('past').innerHTML = log.length ? log.slice(-30).reverse().map(function (l) {
+      return '<button class="ex" data-at="' + l.at + '"><span class="letter">' + l.s + '</span><span class="grow"><b>' + cap(day(l.at)) + '</b><span class="dim">' + Object.keys(l.ex).length + ' exercices sur ' + PLAN[l.s].length + '</span></span><span class="kg num">' + thousands(volume(l)) + '<small>kg</small></span></button>';
+    }).join('') : '<p class="dim">Vos séances apparaîtront ici.</p>';
+    show('history');
+  }
+
+  /* ---------- Touchers ---------- */
+
+  function leave() { location.href = '../'; }
+  // Un double toucher ne doit pas actionner le bouton de l'écran suivant
+  document.addEventListener('click', function (ev) {
+    lastTouch = Date.now();
+    if (lastTouch - shownAt < 450) { ev.stopPropagation(); ev.preventDefault(); }
+    // Le son n'est autorisé qu'après un toucher
+    try { if (!sound) sound = new (window.AudioContext || window.webkitAudioContext)(); if (sound.state === 'suspended') sound.resume(); } catch (e) {}
+  }, true);
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  $('start').onclick = function () { if (advance()) train(); else summary(close(), true); };
+  $('swap').onclick = function () {
+    if (started()) { summary(close(), true); return; }
+    session = create(session.s === 'A' ? 'B' : 'A'); cur = 0; home();
+  };
+  $('to-history').onclick = history;
+  $('leave').onclick = leave;
+  $('list').onclick = function (ev) { var b = ev.target.closest('.ex'); if (b) { cur = +b.getAttribute('data-i'); train(); } };
+  $('quit').onclick = home;
+  $('open-how').onclick = how;
+  $('close-how').onclick = train;
+  $('back').onclick = home;
+  $('again').onclick = function () { if ($('remove').style.display === 'none') home(); else history(); };
+  $('remove').onclick = function () {
+    if (this.textContent !== 'Confirmer') { this.textContent = 'Confirmer'; return; }
+    log = log.filter(function (l) { return l !== opened; });
+    write('coach_log', log);
+    if (!started()) open();
+    history();
+  };
+  $('past').onclick = function (ev) {
+    var b = ev.target.closest('.ex');
+    if (b) summary(log.filter(function (l) { return l.at === +b.getAttribute('data-at'); })[0], false);
+  };
+  $('more').onclick = function () { endsAt += 15000; length += 15; beeped = 0; tick(); };
+  $('skip').onclick = function () { var left = Math.max(0.001, (endsAt - Date.now()) / 1000); clearInterval(timer); after(left); };
+  $('sets').onclick = function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var k = b.getAttribute('data-k'), e = exercises()[cur], sets = session.plan[cur], s = next(cur);
+    if (k) {
+      var d = +b.getAttribute('data-d');
+      if (k === 'kg') { var kg = Math.max(BAR, Math.min(max(e), sets[s].kg + d * STEP)); for (var j = s; j < sets.length; j++) if (!sets[j].done) sets[j].kg = kg; }
+      else sets[s].reps = Math.max(e.load === 'time' ? 5 : 1, sets[s].reps + d * (e.load === 'time' ? 5 : 1));
+    } else sets[+b.getAttribute('data-s')].done = false;
+    if (started()) save();
+    train();
+  };
+  $('done').onclick = function () {
+    var s = next(cur);
+    if (s < 0) { if (advance()) train(); else summary(close(), true); return; }
+    if (exercises()[cur].load === 'time') hold(session.plan[cur][s]); else validate(session.plan[cur][s]);
+  };
+
+  setInterval(function () { if (Date.now() - lastTouch > IDLE && view !== 'rest') leave(); }, 30000);
+  function size() { document.documentElement.style.fontSize = Math.min(window.innerWidth / 160, window.innerHeight / 100) + 'px'; }
+  window.onresize = size; size();
+
+  session = read('coach_current');
+  if (!session || !session.plan || !PLAN[session.s]) open();
+  else if (Date.now() - session.last > RESUME) close();
+  home();
+})();
+</script>
+</body>
+</html>
