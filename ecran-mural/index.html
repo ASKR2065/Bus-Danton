@@ -2386,7 +2386,8 @@
 
   var press = null;
   var longPressed = false;
-  function endPress() { clearTimeout(press); }
+  var cornerPress = false;
+  function endPress() { clearTimeout(press); cornerPress = false; }
   [].forEach.call(document.querySelectorAll(".clock"), function (el) {
     ["touchstart", "mousedown"].forEach(function (name) {
       el.addEventListener(name, function () {
@@ -2398,6 +2399,27 @@
     ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (name) {
       el.addEventListener(name, endPress);
     });
+  });
+  // Raccourci caché : deux secondes d'appui dans le coin en bas à gauche ouvrent le coach
+  function inCorner(e) {
+    var p = e.touches ? e.touches[0] : e;
+    var side = Math.min(window.innerWidth, window.innerHeight) * 0.22;
+    return !!p && p.clientX < side && p.clientY > window.innerHeight - side;
+  }
+  ["touchstart", "mousedown"].forEach(function (name) {
+    $("screen").addEventListener(name, function (e) {
+      if (!inCorner(e)) return;
+      endPress();
+      longPressed = false;
+      cornerPress = true;
+      press = setTimeout(function () { longPressed = true; location.href = "coach/"; }, 2000);
+    }, { passive: true });
+  });
+  ["touchmove", "mousemove"].forEach(function (name) {
+    $("screen").addEventListener(name, function (e) { if (cornerPress && !inCorner(e)) endPress(); }, { passive: true });
+  });
+  ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (name) {
+    $("screen").addEventListener(name, endPress);
   });
   // Le bouton « Bus » n'a pas d'action propre : tout l'écran affiche les bus au toucher
   $("cinema-all").addEventListener("click", function (e) {
