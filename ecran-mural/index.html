@@ -2410,7 +2410,9 @@
       el.addEventListener(name, endPress);
     });
   });
-  // Raccourci caché : deux secondes d'appui dans le coin en bas à gauche ouvrent le coach
+  // Raccourci caché : deux secondes d'appui dans le coin en bas à gauche ouvrent le coach.
+  // La page change quand le doigt se lève : la quitter pendant l'appui peut figer le tactile.
+  var cornerReady = false;
   function inCorner(e) {
     var p = e.touches ? e.touches[0] : e;
     var side = Math.min(window.innerWidth, window.innerHeight) * 0.22;
@@ -2422,14 +2424,19 @@
       endPress();
       longPressed = false;
       cornerPress = true;
-      press = setTimeout(function () { longPressed = true; location.href = "coach/"; }, 2000);
+      press = setTimeout(function () { longPressed = cornerReady = true; }, 2000);
     }, { passive: true });
   });
   ["touchmove", "mousemove"].forEach(function (name) {
     $("screen").addEventListener(name, function (e) { if (cornerPress && !inCorner(e)) endPress(); }, { passive: true });
   });
   ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach(function (name) {
-    $("screen").addEventListener(name, endPress);
+    $("screen").addEventListener(name, function () {
+      var go = cornerReady && cornerPress;
+      endPress();
+      cornerReady = false;
+      if (go) location.href = "coach/";
+    });
   });
   // Le bouton « Bus » n'a pas d'action propre : tout l'écran affiche les bus au toucher
   $("cinema-all").addEventListener("click", function (e) {
@@ -2441,7 +2448,10 @@
   $("cook-back").addEventListener("click", closeRecipe);
   $("cook-previous").addEventListener("click", function () { showStep(cookingStep - 1); });
   $("cook-next").addEventListener("click", function () { showStep(cookingStep + 1); });
-  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  // Un appui long sur un tableau ne doit ni ouvrir de menu ni faire glisser l'image
+  ["contextmenu", "dragstart"].forEach(function (name) {
+    document.addEventListener(name, function (e) { e.preventDefault(); });
+  });
 
   $("screen").addEventListener("click", function () {
     if (longPressed) { longPressed = false; return; }

@@ -2,21 +2,23 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="robots" content="noindex">
 <title>Coach de musculation</title>
 <!--
   S'ouvre depuis l'écran mural : appui de deux secondes en bas à gauche.
   Pensé pour une tablette Android 8.1 : JavaScript ES5, pas de gap en flexbox.
-  1rem = 1/100 de la hauteur d'un écran 16:10. L'historique reste dans la mémoire de la tablette.
+  1rem = 1/100 de la hauteur d'une scène 16:10, réduite à l'écran par transform. L'historique reste dans la mémoire de la tablette.
   Dessins : Everkinetic et cshep442 via wger.de, CC BY-SA 3.0 et 4.0, modifiés.
 -->
 <style>
 @font-face { font-family: Roboto; font-weight: 100 900; src: url(roboto.woff2) format('woff2'); }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 10px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { height: 100%; background: #10291f; overflow: hidden; }
-body { color: #fff; font-family: Roboto, sans-serif; font-weight: 700; line-height: 1.1; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-#stage { position: absolute; top: 50%; left: 50%; width: 160rem; height: 100rem; margin: -50rem 0 0 -80rem; overflow: hidden; }
+body { position: relative; color: #fff; font-family: Roboto, sans-serif; font-weight: 700; line-height: 1.1; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#stage { position: absolute; top: 50%; left: 50%; width: 160rem; height: 100rem; transform: translate(-50%, -50%); overflow: hidden; }
+img { -webkit-user-drag: none; }
 .view { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding: 5rem; display: none; }
 .on { display: flex; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
@@ -606,7 +608,7 @@ svg { display: block; }
     // Le son n'est autorisé qu'après un toucher
     try { if (!sound) sound = new (window.AudioContext || window.webkitAudioContext)(); if (sound.state === 'suspended') sound.resume(); } catch (e) {}
   }, true);
-  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  ['contextmenu', 'dragstart'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }); });
 
   $('start').onclick = function () { if (advance()) train(); else summary(close(), true); };
   $('swap').onclick = function () {
@@ -652,8 +654,12 @@ svg { display: block; }
   };
 
   setInterval(function () { if (Date.now() - lastTouch > IDLE && view !== 'rest') leave(); }, 30000);
-  function size() { document.documentElement.style.fontSize = Math.min(window.innerWidth / 160, window.innerHeight / 100) + 'px'; }
-  window.onresize = size; size();
+  // La tablette agrandit les très petites tailles de police, donc le rem : dessin en grand, puis réduit à l'écran réel
+  function size() {
+    var s = $('stage'), d = document.documentElement, k = Math.min(d.clientWidth / s.offsetWidth, d.clientHeight / s.offsetHeight);
+    s.style.transform = 'translate(-50%, -50%) scale(' + k + ')';
+  }
+  window.onresize = window.onload = size; size();
 
   session = read('coach_current');
   if (!session || !session.plan || !PLAN[session.s]) open();
