@@ -672,6 +672,9 @@
   // « unes.json » donne l'adresse de celles que la tablette ne peut pas trouver seule (unes/collecte.py).
   var FRONTS = ["humanite.fr", "liberation.fr", "lemonde", "lefigaro", "lesechos", "lacroix", "leparisien", "lequipe", "lorientlejour", "nytimes"];
   var FRONTS_PER_PAGE = 3;
+  // Kiosko.net, vers 7 h 22, à une adresse datée. Les jours sans parution (0 : dimanche), il ressert l'ancienne une.
+  var KIOSKO = { lesechos: ["echos", [0, 6]], lacroix: ["lacroix", [0]], leparisien: ["parisien", []], lequipe: ["l_equip", []] };
+  var NO_PRESS = /-(01-01|05-01|12-25)$/;   // sauf L'Équipe
   var FRONTS_URL = "https://raw.githubusercontent.com/ASKR2065/Bus-Danton/unes/unes.json";
   var LEMONDE_URL = "https://lmo-lmo-production-api.twipecloud.net/Data/DataService.svc/getcontentpackagelist/TWPLMOLMO/0/5";
   var LEMONDE_IMAGE = "https://lmo-lmo-webreader-production.twipemobile.com/data/";
@@ -1661,7 +1664,14 @@
       var issue = frontLists.lemonde.filter(function (o) { return o.day === iso || (day.getDay() === 1 && o.day === isoDay(sameDay(day, -1))); })[0];
       return issue ? issue.src : "";
     }
-    if (!paperOf(id)) return https((frontLists.others[id] || {})[iso]);
+    if (!paperOf(id)) {
+      // Une adresse vide dans la liste signale une une périmée
+      var listed = (frontLists.others[id] || {})[iso];
+      var kiosko = KIOSKO[id];
+      if (listed !== undefined || !kiosko) return https(listed);
+      if (kiosko[1].indexOf(day.getDay()) >= 0 || (NO_PRESS.test(iso) && id !== "lequipe")) return "";
+      return "https://img.kiosko.net/" + iso.replace(/-/g, "/") + "/fr/" + kiosko[0] + ".750.jpg";
+    }
     // Sur Bluesky, la une paraît la veille à partir de 17 h ; le quotidien passe avant le magazine
     var from = new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1, 17).getTime();
     var found = (feeds[id] || []).filter(function (m) { return m.front && m.t >= from && m.t < from + 24 * 60 * MIN; });

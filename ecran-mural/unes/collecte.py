@@ -50,10 +50,10 @@ def kiosko(name, day):
     url, kind, size = look(day)
     if not kind.startswith("image/"):
         return None
-    # Faute de nouvelle une, le site ressert parfois celle de la veille
+    # Faute de nouvelle une, le site ressert parfois celle de la veille : une adresse vide la signale
     try:
         if look(day - datetime.timedelta(days=1))[2] == size:
-            return None
+            return ""
     except OSError:
         pass
     return url
@@ -73,7 +73,7 @@ def collect(today):
                 print(paper, day, "illisible :", error)
                 continue
             print(paper, day, src or "pas de une")
-            if src:
+            if src is not None:
                 result.setdefault(paper, {})[day.isoformat()] = src
     return result
 
